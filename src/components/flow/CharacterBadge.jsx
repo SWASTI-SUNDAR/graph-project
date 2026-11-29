@@ -1,12 +1,14 @@
 import CharacterArt from '../CharacterArt'
+import { BADGE } from './geometry'
 import { Certainty } from './Icons'
 
-// Same art as the selection card, shrunk to 108px, with the certainty icons under the label
-export default function CharacterBadge({ character, x, y, certainty }) {
+// Same art as the selection card, so the graph can open with it exactly where the card was.
+// Only the certainty icons are new; they fade in under the label.
+export default function CharacterBadge({ character, certainty, revealDelay }) {
   return (
-    <div className="absolute w-27" style={{ left: x - 54, top: y - 47 }}>
+    <div className="absolute" style={{ left: BADGE.left, top: BADGE.top, width: BADGE.width }}>
       <CharacterArt character={character} style={{ viewTransitionName: 'character-hero' }}>
-        <span className="mt-[5cqw]">
+        <span className="motion-safe:animate-node-in" style={{ animationDelay: revealDelay }}>
           <Certainty level={certainty} />
         </span>
       </CharacterArt>

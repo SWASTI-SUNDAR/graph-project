@@ -9,7 +9,8 @@ export default function CharacterCard({ character, status = 'idle', offset = 0, 
 
   const style = {
     transitionDelay: `${delay}ms`,
-    ...(selected && { transform: `translate3d(${offset}px, 0, 0) scale(1.08)` }),
+    // No scale: the graph page shows the character at exactly this size and spot
+    ...(selected && { transform: `translate3d(${offset}px, 0, 0)` }),
     ...(hidden && { transform: 'translate3d(0, 14px, 0) scale(0.94)' }),
   }
 

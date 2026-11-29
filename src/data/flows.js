@@ -50,7 +50,7 @@ const menstruating = {
   edges: [
     { d: 'M450 35 V47' },
     { d: 'M450 95 V100', arrow: true },
-    { d: 'M450 265 V280 M361 280 H545 M361 280 V297 M545 280 V297' },
+    { d: 'M450 271 V280 M361 280 H545 M361 280 V297 M545 280 V297' },
     { d: 'M361 329 V361', arrow: true },
     { d: 'M545 329 V361', arrow: true },
     { d: 'M545 394 V420 M492 420 H596' },

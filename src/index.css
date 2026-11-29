@@ -14,10 +14,8 @@
   --animate-fade-in: fade-in 300ms ease-out backwards;
   --animate-modal-in: modal-in 450ms var(--ease-soft) backwards;
 
-  /* Home page: gentle entrances + an idle float */
+  /* Home page: gentle entrances */
   --animate-fade-up: fade-up 900ms var(--ease-soft) backwards;
-  --animate-zoom-in: zoom-in 1200ms var(--ease-soft) backwards;
-  --animate-float: float 7s ease-in-out infinite;
   --animate-slide-from-right: slide-from-right 1200ms var(--ease-soft) backwards;
   --animate-slide-from-left: slide-from-left 1200ms var(--ease-soft) backwards;
 
@@ -25,23 +23,6 @@
     from {
       opacity: 0;
       transform: translateY(18px);
-    }
-  }
-
-  @keyframes zoom-in {
-    from {
-      opacity: 0;
-      transform: scale(0.94);
-    }
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
     }
   }
 
@@ -105,7 +86,9 @@ body {
 }
 
 /* Page transition: the selected character morphs into the flowchart badge, the rest crossfades */
-::view-transition-group(character-hero) {
+::view-transition-group(character-hero),
+::view-transition-group(flow-concern),
+::view-transition-group(flow-considerations) {
   animation-duration: 750ms;
   animation-timing-function: var(--ease-soft);
 }

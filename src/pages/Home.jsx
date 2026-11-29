@@ -56,18 +56,12 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Ring + 3 people, placed exactly where the design has them. Wrapper floats gently; img zooms in once */}
-      <div
-        className="motion-safe:animate-float mx-auto aspect-[615/635] w-full max-w-md lg:absolute lg:right-[calc(var(--u)*58)] lg:top-[calc(var(--u)*82)] lg:h-[calc(var(--u)*635)] lg:w-[calc(var(--u)*615)] lg:max-w-none"
-        style={{ animationDelay: '1.4s' }}
-      >
-        <img
-          src={images.doctors}
-          alt="Three clinicians"
-          className="motion-safe:animate-zoom-in h-full w-full object-contain"
-          style={{ animationDelay: '300ms' }}
-        />
-      </div>
+      {/* Ring + 3 people, placed exactly where the design has them. Static (no animation) */}
+      <img
+        src={images.doctors}
+        alt="Three clinicians"
+        className="mx-auto aspect-[615/635] w-full max-w-md object-contain lg:absolute lg:right-[calc(var(--u)*58)] lg:top-[calc(var(--u)*82)] lg:h-[calc(var(--u)*635)] lg:w-[calc(var(--u)*615)] lg:max-w-none"
+      />
     </section>
   )
 }

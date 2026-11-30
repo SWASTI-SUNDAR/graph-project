@@ -24,3 +24,10 @@ export const cardWidth = () => {
   if (window.innerWidth >= 640) return 176
   return Math.min(160, (window.innerWidth - 64) / 2)
 }
+
+// Scale of the graph on screen: its badge is exactly the size of a selection card
+export const flowScale = () => cardWidth() / BADGE.width
+
+// Screen px from the top of the page content to the character card (selection page) / badge (graph page);
+// the top boxes sit in this space on both pages. Desktop: 220 design px; phones: the graph from MOBILE_TOP.
+export const headSpace = (scale) => (isDesktop() ? 220 * designPx() : (BADGE.top - MOBILE_TOP) * scale)

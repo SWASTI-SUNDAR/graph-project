@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { head } from '../../data/flows'
+import ArrowMarker from './ArrowMarker'
 import CharacterBadge from './CharacterBadge'
 import { COLORS } from './colors'
 import FlowNode from './FlowNode'
@@ -8,7 +10,7 @@ import { BookIcon } from './Icons'
 import { BADGE, CANVAS_H, CANVAS_W } from './geometry'
 
 // The two boxes also shown on the selection page: on screen from the first frame
-const SHARED = new Set(['concern', 'considerations'])
+const SHARED = new Set(head.nodes.map((n) => n.id))
 
 // Everything else unfolds top -> bottom right after the page opens (ms)
 const revealDelay = (y) => `${Math.round(250 + Math.max(0, y - 470) * 1.2)}ms`
@@ -35,21 +37,7 @@ export default function Flowchart({ flow, character, style }) {
       style={{ width: CANVAS_W, height: CANVAS_H, color: COLORS.navy, ...style }}
     >
       <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`} fill="none">
-        <defs>
-          {/* 5 wide, 5.5 long; its base sits on the end of the path */}
-          <marker
-            id="flow-arrow"
-            viewBox="0 0 5.5 5"
-            refX="0"
-            refY="2.5"
-            markerWidth="5.5"
-            markerHeight="5"
-            markerUnits="userSpaceOnUse"
-            orient="auto-start-reverse"
-          >
-            <path d="M0 0L5.5 2.5L0 5z" fill={COLORS.navy} />
-          </marker>
-        </defs>
+        <ArrowMarker />
         {edges.map((e, i) => {
           const y = startY(e.d)
           // Connectors above the badge are also on the selection page, so they don't fade in
@@ -59,7 +47,7 @@ export default function Flowchart({ flow, character, style }) {
               key={i}
               d={e.d}
               stroke={COLORS.navy}
-              strokeWidth={e.width ?? 2}
+              strokeWidth={2}
               markerStart={e.arrow === 'both' ? 'url(#flow-arrow)' : undefined}
               markerEnd={e.arrow ? 'url(#flow-arrow)' : undefined}
               className={isTop ? '' : 'motion-safe:animate-fade-in'}

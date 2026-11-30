@@ -1,21 +1,23 @@
 import { COLORS } from './colors'
 import { CheckIcon, InfoIcon } from './Icons'
 
+// The box types of the redesign's legend (all with a navy border)
 const variants = {
-  white: { background: 'white', borderColor: COLORS.navy, color: COLORS.navy },
-  yellow: { background: COLORS.concern, borderColor: COLORS.navy, color: COLORS.navy },
-  muted: { background: COLORS.mutedFill, borderColor: COLORS.mutedLine, color: COLORS.mutedText },
-  orange: { background: COLORS.orange, borderColor: COLORS.navy, color: 'white' },
-  lavender: { background: COLORS.lavender, borderColor: COLORS.navy, color: 'white' },
+  input: { background: COLORS.input, color: COLORS.navy },
+  process: { background: 'white', color: COLORS.navy },
+  threshold: { background: COLORS.threshold, color: 'white' },
+  lowThreshold: { background: COLORS.lowThreshold, color: COLORS.navy },
+  highThreshold: { background: COLORS.highThreshold, color: 'white' },
 }
 
 const ICON = 22.5
 
-// Box (rounded, 2px border) or diamond (rounded square turned 45deg) with centred text, see data/flows.js.
+// Box or diamond (rounded square turned 45deg), both with a 2px navy border, and centred text; see data/flows.js.
 // shared: one of the two top boxes that are also on the selection page. They are on screen from the first
 // frame (the browser glides them over from that page); every other node fades in after `revealDelay`.
-export default function FlowNode({ node, shared = false, revealDelay, onInfo, infoOpen }) {
-  const { id, shape = 'box', variant = 'white', icon, info, lines, radius = 0, lh = 16, dx = 0, dy = 0 } = node
+// className / style: extra classes and styles on the node (the selection page's entrance)
+export default function FlowNode({ node, shared = false, revealDelay, onInfo, infoOpen, className = '', style }) {
+  const { id, shape = 'box', variant = 'process', icon, info, lines, radius = 0, lh = 16, dx = 0, dy = 0 } = node
   const diamond = shape === 'diamond'
   // Outer box in canvas px (a diamond's box is its unturned square)
   const box = diamond
@@ -25,25 +27,30 @@ export default function FlowNode({ node, shared = false, revealDelay, onInfo, in
 
   return (
     <div
-      className={`absolute ${shared ? '' : 'motion-safe:animate-node-in'}`}
+      className={`absolute ${shared ? '' : 'motion-safe:animate-node-in'} ${className}`}
       style={{
         left: box.x,
         top: box.y,
         width: box.w,
         height: box.h,
         ...(shared ? { viewTransitionName: `flow-${id}` } : { animationDelay: revealDelay }),
+        ...style,
       }}
     >
       {diamond ? (
         <span
-          className="absolute inset-0 rotate-45"
-          style={{ background: COLORS.diamond, borderRadius: node.radius }}
+          className="absolute inset-0 rotate-45 border-2 border-solid"
+          style={{ background: COLORS.decision, borderColor: COLORS.navy, borderRadius: node.radius }}
           aria-hidden="true"
         />
       ) : (
         <span
           className="absolute inset-0 border-2 border-solid"
-          style={{ ...variants[variant], borderRadius: `${r[0]}px ${r[1]}px ${r[2]}px ${r[3]}px` }}
+          style={{
+            background: variants[variant].background,
+            borderColor: COLORS.navy,
+            borderRadius: `${r[0]}px ${r[1]}px ${r[2]}px ${r[3]}px`,
+          }}
           aria-hidden="true"
         />
       )}

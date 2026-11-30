@@ -1,43 +1,65 @@
 // Graph layout in canvas px, measured from the graph design (see components/flow/geometry.js).
 //
-// Boxes: x, y, w, h = outer edges (2px border inside). radius: [top-left, top-right, bottom-right, bottom-left].
-//   variant: white | yellow | muted | orange | lavender. lines: text lines (13px Arial), bold per line.
+// Layout and wording follow the graph design; the look (box types, colours, curved connectors) follows the
+// "Algorithm redesign" legend.
+//
+// Boxes: x, y, w, h = outer edges (2px border inside). radius: [top-left, top-right, bottom-right, bottom-left]
+//   (PILL = fully round ends). variant = the legend's box type: input | process | threshold | lowThreshold |
+//   highThreshold. lines: text lines (13.2px Arial Nova), bold per line.
 //   lh: line height (default 16). dy/dx: nudge the text so its baselines sit where the design has them.
 // Diamonds: cx, cy = centre, side = side of the square (drawn turned 45deg), radius = corner radius.
 // icon: { type: info | check, x, y } = icon centre. info: key into `infos` (popover opened by the icon).
-// Edges: SVG paths. width = line width; arrow: 'end' | 'both' (arrowheads start where the path ends).
+// Edges: SVG paths (2px, same as the box borders); corners curve with radius CURVE. arrow: 'end' | 'both'
+// (each arrowhead's tip is 5.5px past the end of the path).
 
-const graph = {
-  certainty: 2,
+const PILL = 999
+// Corner radius where a connector turns
+const CURVE = 12
+
+// The top of every graph: Concern -> Considerations -> arrow down to the character. The selection page draws
+// exactly this above its characters (see FlowHead), so opening a character leaves it where it is.
+// Edge ids name the two connectors for the selection page's entrance.
+export const head = {
   nodes: [
     {
       id: 'concern',
-      x: 271.43, y: 125.12, w: 203.04, h: 29.01, variant: 'yellow', radius: [1, 1, 10.5, 10.5], dy: -2.03,
+      x: 271.43, y: 125.12, w: 203.04, h: 29.01, variant: 'input', radius: [1, 1, 10.5, 10.5], dy: -2.03,
       lines: [{ text: 'Concern for iron deficiency', bold: true }],
     },
     {
       id: 'considerations',
-      x: 271.44, y: 176.82, w: 203.04, h: 42.37, variant: 'white', radius: [1, 1, 14, 14], dy: -0.15,
+      x: 271.44, y: 176.82, w: 203.04, h: 42.37, variant: 'process', radius: [1, 1, 14, 14], dy: -0.15,
       lines: [
         { text: 'Considerations of serum', bold: true },
         { text: 'ferritin assay limitations', bold: true },
       ],
     },
+  ],
+  edges: [
+    { id: 'line', d: 'M373 154 V177' },
+    { id: 'arrow', d: 'M373 219 V240.6', arrow: 'end' },
+  ],
+}
+
+const graph = {
+  certainty: 2,
+  nodes: [
+    ...head.nodes,
     {
       id: 'ferritin-15',
-      x: 41.2, y: 495.2, w: 115.6, h: 43.35, variant: 'muted', radius: 19, dy: -0.93,
+      x: 41.2, y: 495.2, w: 115.6, h: 43.35, variant: 'lowThreshold', radius: PILL, dy: -0.93,
       icon: { type: 'info', x: 43, y: 518.25 }, info: 'ferritin-15',
       lines: [{ text: 'Serum ferritin', bold: true }, { text: '≤15 ng/mL', bold: true }],
     },
     {
       id: 'ferritin-30',
-      x: 201.38, y: 495.25, w: 115.25, h: 43.25, variant: 'orange', radius: 19, dy: -1.02,
+      x: 201.38, y: 495.25, w: 115.25, h: 43.25, variant: 'threshold', radius: PILL, dy: -1.02,
       icon: { type: 'check', x: 203.75, y: 516.4 },
       lines: [{ text: 'Serum ferritin' }, { text: '≤30 ng/mL', bold: true }],
     },
     {
       id: 'ferritin-31-50',
-      x: 438, y: 495.25, w: 115.25, h: 43.25, variant: 'lavender', radius: 19, dy: -1.04,
+      x: 438, y: 495.25, w: 115.25, h: 43.25, variant: 'highThreshold', radius: PILL, dy: -1.04,
       lines: [{ text: 'Serum ferritin' }, { text: '31–50 ng/mL', bold: true }],
     },
     {
@@ -48,7 +70,7 @@ const graph = {
     },
     {
       id: 'high-risk',
-      x: 438, y: 579, w: 115.25, h: 43.25, variant: 'white', radius: 18.5, lh: 15.1, dy: 0,
+      x: 438, y: 579, w: 115.25, h: 43.25, variant: 'process', radius: [1, 1, 14, 14], lh: 15.1, dy: 0,
       icon: { type: 'info', x: 439, y: 602.35 }, info: 'high-risk',
       lines: [{ text: 'High-risk' }, { text: 'group?' }],
     },
@@ -60,7 +82,7 @@ const graph = {
     },
     {
       id: 'no-diagnosis',
-      x: 502.25, y: 686.5, w: 115, h: 43.25, variant: 'white', radius: 18.7, dy: -0.18,
+      x: 502.25, y: 686.5, w: 115, h: 43.25, variant: 'process', radius: [1, 1, 14, 14], dy: -0.18,
       lines: [{ text: 'No diagnosis of' }, { text: 'iron deficiency' }],
     },
   ],
@@ -89,15 +111,14 @@ const graph = {
     },
   },
   edges: [
-    { d: 'M373 154 V177', width: 1.6 },
-    { d: 'M373 219 V240.6', width: 1.6, arrow: 'end' },
+    ...head.edges,
     // From under the badge (its tip covers the start) down to the branch line
     { d: 'M373 430 V477.1' },
-    { d: 'M259.5 495.3 V477.1 H495.5 V495.3' },
+    { d: `M259.5 495.3 V${477.1 + CURVE} A${CURVE} ${CURVE} 0 0 1 ${259.5 + CURVE} 477.1 H${495.5 - CURVE} A${CURVE} ${CURVE} 0 0 1 495.5 ${477.1 + CURVE} V495.3` },
     { d: 'M259.5 538.5 V575.2', arrow: 'end' },
     { d: 'M495.5 538.5 V579.1' },
     { d: 'M495.5 622.2 V656.1' },
-    { d: 'M427.5 684.2 V656.1 H560.4 V680.8', arrow: 'both' },
+    { d: `M427.5 684.2 V${656.1 + CURVE} A${CURVE} ${CURVE} 0 0 1 ${427.5 + CURVE} 656.1 H${560.4 - CURVE} A${CURVE} ${CURVE} 0 0 1 560.4 ${656.1 + CURVE} V680.8`, arrow: 'both' },
   ],
 }
 

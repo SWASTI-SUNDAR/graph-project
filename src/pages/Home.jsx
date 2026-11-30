@@ -14,7 +14,7 @@ export default function Home() {
       <div>
         <h1
           style={delay(100)}
-          className={`${FADE} font-[Arial,Helvetica,sans-serif] text-3xl font-bold leading-tight md:text-4xl lg:text-[calc(var(--u)*64)] lg:leading-none`}
+          className={`${FADE} text-3xl font-bold leading-tight md:text-4xl lg:text-[calc(var(--u)*64)] lg:leading-none`}
         >
           ASH Iron deficiency algorithm
         </h1>
@@ -60,7 +60,7 @@ export default function Home() {
       <img
         src={images.doctors}
         alt="Three clinicians"
-        className="mx-auto aspect-[615/635] w-full max-w-md object-contain lg:absolute lg:right-[calc(var(--u)*58)] lg:top-[calc(var(--u)*82)] lg:h-[calc(var(--u)*635)] lg:w-[calc(var(--u)*615)] lg:max-w-none"
+        className="mx-auto aspect-[615/635] w-full max-w-md object-contain lg:absolute lg:right-[calc(var(--u)*100)] lg:top-[calc(var(--u)*82)] lg:h-[calc(var(--u)*635)] lg:w-[calc(var(--u)*615)] lg:max-w-none"
       />
     </section>
   )

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import Flowchart from '../components/flow/Flowchart'
-import { BADGE, CANVAS_H, CANVAS_W, SPINE_X, cardWidth, designPx, isDesktop } from '../components/flow/geometry'
+import { BADGE, CANVAS_H, CANVAS_W, MOBILE_TOP, SPINE_X, cardWidth, designPx, isDesktop } from '../components/flow/geometry'
 import { characters } from '../data/characters'
 import { flows } from '../data/flows'
 
@@ -19,7 +19,7 @@ function measure() {
   const center = (document.documentElement.clientWidth - (isDesktop() ? 38 * u : 0)) / 2
   const left = center - SPINE_X * scale
   // Desktop: the selection page puts the card 220 design px below the header (boxes + arrow above it)
-  const top = isDesktop() ? 220 * u - BADGE.top * scale : 0
+  const top = isDesktop() ? 220 * u - BADGE.top * scale : -MOBILE_TOP * scale
   return { scale, left, top }
 }
 

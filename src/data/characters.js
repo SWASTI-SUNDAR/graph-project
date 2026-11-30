@@ -1,7 +1,7 @@
 // cardImage: round portrait + navy pentagon, exported as one image (public/images/characters/).
 // The label is real text laid over the navy part (see CharacterArt).
-// labelY: where the middle of the label sits, in px down the 725px-wide image. Measured from the design,
-// which places it a little differently on each card.
+// labelY: where the middle of the label sits, in px down the 721px-wide image (the circle is the top 620px).
+// Measured from the design, which places it a little differently on each card.
 export const characters = [
   {
     id: 'children',

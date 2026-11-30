@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import CharacterBadge from './CharacterBadge'
+import { COLORS } from './colors'
 import FlowNode from './FlowNode'
 import InfoPopover from './InfoPopover'
 import Legend from './Legend'
@@ -10,13 +11,13 @@ import { BADGE, CANVAS_H, CANVAS_W } from './geometry'
 const SHARED = new Set(['concern', 'considerations'])
 
 // Everything else unfolds top -> bottom right after the page opens (ms)
-const revealDelay = (y) => `${Math.round(250 + Math.max(0, y - 380) * 1.2)}ms`
-// First y of an edge path, e.g. 'M368 380 V400' -> 380
+const revealDelay = (y) => `${Math.round(250 + Math.max(0, y - 470) * 1.2)}ms`
+// First y of an edge path, e.g. 'M373 430 V477' -> 430
 const startY = (d) => parseFloat(d.split(' ')[1])
 
 // Fixed-size canvas (canvas px); the page scales it with `style.transform` (see CharacterDetail)
 export default function Flowchart({ flow, character, style }) {
-  const { certainty, nodes, edges, learnMore, legend, infos } = flow
+  const { certainty, certaintyAt, nodes, edges, learnMore, legend, infos } = flow
   const [openInfo, setOpenInfo] = useState(null)
 
   useEffect(() => {
@@ -30,13 +31,23 @@ export default function Flowchart({ flow, character, style }) {
 
   return (
     <div
-      className="absolute left-0 top-0 origin-top-left font-[Arial,Helvetica,sans-serif] text-navy"
-      style={{ width: CANVAS_W, height: CANVAS_H, ...style }}
+      className="absolute left-0 top-0 origin-top-left"
+      style={{ width: CANVAS_W, height: CANVAS_H, color: COLORS.navy, ...style }}
     >
       <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`} fill="none">
         <defs>
-          <marker id="arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M0 0L6 3L0 6z" fill="#13325b" />
+          {/* 5 wide, 5.5 long; its base sits on the end of the path */}
+          <marker
+            id="flow-arrow"
+            viewBox="0 0 5.5 5"
+            refX="0"
+            refY="2.5"
+            markerWidth="5.5"
+            markerHeight="5"
+            markerUnits="userSpaceOnUse"
+            orient="auto-start-reverse"
+          >
+            <path d="M0 0L5.5 2.5L0 5z" fill={COLORS.navy} />
           </marker>
         </defs>
         {edges.map((e, i) => {
@@ -47,9 +58,10 @@ export default function Flowchart({ flow, character, style }) {
             <path
               key={i}
               d={e.d}
-              stroke="#13325b"
-              strokeWidth="2"
-              markerEnd={e.arrow ? 'url(#arrow)' : undefined}
+              stroke={COLORS.navy}
+              strokeWidth={e.width ?? 2}
+              markerStart={e.arrow === 'both' ? 'url(#flow-arrow)' : undefined}
+              markerEnd={e.arrow ? 'url(#flow-arrow)' : undefined}
               className={isTop ? '' : 'motion-safe:animate-fade-in'}
               style={isTop ? undefined : { animationDuration: '600ms', animationDelay: revealDelay(y) }}
             />
@@ -57,14 +69,14 @@ export default function Flowchart({ flow, character, style }) {
         })}
       </svg>
 
-      <CharacterBadge character={character} certainty={certainty} revealDelay={revealDelay(390)} />
+      <CharacterBadge character={character} certainty={certainty} at={certaintyAt} revealDelay={revealDelay(certaintyAt.y)} />
 
       {nodes.map((n) => (
         <FlowNode
           key={n.id}
           node={n}
           shared={SHARED.has(n.id)}
-          revealDelay={revealDelay(n.y)}
+          revealDelay={revealDelay(n.y ?? n.cy)}
           onInfo={toggleInfo}
           infoOpen={openInfo === n.info}
         />
@@ -73,17 +85,24 @@ export default function Flowchart({ flow, character, style }) {
       {learnMore && (
         <button
           type="button"
-          className="motion-safe:animate-node-in absolute flex items-center rounded-full bg-navy pl-[36px] text-[13px] font-bold text-white transition-colors hover:bg-[#1b437a]"
+          className="motion-safe:animate-node-in absolute text-[13.2px] font-bold leading-4 text-white transition-[filter] hover:brightness-125"
           style={{
             left: learnMore.x,
             top: learnMore.y,
             width: learnMore.w,
             height: learnMore.h,
+            borderRadius: learnMore.radius,
+            background: COLORS.navy,
             animationDelay: revealDelay(learnMore.y),
           }}
         >
-          <BookIcon className="absolute left-1 top-1/2 h-[26px] w-[26px] -translate-y-1/2" />
-          Learn more
+          <span className="relative block" style={{ top: learnMore.dy }}>
+            Learn more
+          </span>
+          <BookIcon
+            className="absolute"
+            style={{ left: learnMore.icon.x - learnMore.x - 11.25, top: learnMore.icon.y - learnMore.y - 11.25 }}
+          />
         </button>
       )}
 

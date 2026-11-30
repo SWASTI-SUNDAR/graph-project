@@ -1,3 +1,4 @@
+import { COLORS } from './colors'
 import { Certainty, CheckIcon, CrossIcon } from './Icons'
 
 // Navy callout opened by an "i" icon. The pointer sits on one side, `at` px along it, aimed at the icon.
@@ -15,10 +16,10 @@ export default function InfoPopover({ info, onClose }) {
     <div
       role="dialog"
       aria-label="More information"
-      className="motion-safe:animate-pop-in absolute z-30 bg-navy px-3 pb-3 pt-2.5 text-[12px] leading-[1.3] text-white shadow-xl"
-      style={{ left: x, top: y, width: w, transformOrigin: origin }}
+      className="motion-safe:animate-pop-in absolute z-30 px-3 pb-3 pt-2.5 text-[12px] leading-[1.3] text-white shadow-xl"
+      style={{ left: x, top: y, width: w, transformOrigin: origin, background: COLORS.navy }}
     >
-      <span aria-hidden="true" className={`absolute bg-navy ${p.className}`} style={p.pos(pointer.at)} />
+      <span aria-hidden="true" className={`absolute ${p.className}`} style={{ ...p.pos(pointer.at), background: COLORS.navy }} />
 
       <button
         type="button"

@@ -1,64 +1,82 @@
 // Graph layout in canvas px, measured from the graph design (see components/flow/geometry.js).
-// Node variants: default | muted | orange | lavender | yellow. Shapes: box | diamond.
-// radius: [top, bottom] corner radius. icon: info | check. info: key into `infos` (popover opened by the icon).
-// The top boxes and the badge sit on the spine (x = 368) so the page can keep them where they were on the
-// selection page.
+//
+// Boxes: x, y, w, h = outer edges (2px border inside). radius: [top-left, top-right, bottom-right, bottom-left].
+//   variant: white | yellow | muted | orange | lavender. lines: text lines (13px Arial), bold per line.
+//   lh: line height (default 16). dy/dx: nudge the text so its baselines sit where the design has them.
+// Diamonds: cx, cy = centre, side = side of the square (drawn turned 45deg), radius = corner radius.
+// icon: { type: info | check, x, y } = icon centre. info: key into `infos` (popover opened by the icon).
+// Edges: SVG paths. width = line width; arrow: 'end' | 'both' (arrowheads start where the path ends).
 
 const graph = {
   certainty: 2,
   nodes: [
     {
       id: 'concern',
-      x: 268, y: 55, w: 200, h: 26, variant: 'yellow', radius: [3, 6], size: 13,
+      x: 271.43, y: 125.12, w: 203.04, h: 29.01, variant: 'yellow', radius: [1, 1, 10.5, 10.5], dy: -2.03,
       lines: [{ text: 'Concern for iron deficiency', bold: true }],
     },
     {
       id: 'considerations',
-      x: 268, y: 103, w: 200, h: 43, radius: [3, 14], size: 13,
-      lines: [{ text: 'Considerations of serum', bold: true }, { text: 'ferritin assay limitations', bold: true }],
+      x: 271.44, y: 176.82, w: 203.04, h: 42.37, variant: 'white', radius: [1, 1, 14, 14], dy: -0.15,
+      lines: [
+        { text: 'Considerations of serum', bold: true },
+        { text: 'ferritin assay limitations', bold: true },
+      ],
     },
     {
       id: 'ferritin-15',
-      x: 42, y: 420, w: 113, h: 40, variant: 'muted', icon: 'info', info: 'ferritin-15',
-      lines: [{ text: 'Serum ferritin' }, { text: '≤15 ng/mL' }],
+      x: 41.2, y: 495.2, w: 115.6, h: 43.35, variant: 'muted', radius: 19, dy: -0.93,
+      icon: { type: 'info', x: 43, y: 518.25 }, info: 'ferritin-15',
+      lines: [{ text: 'Serum ferritin', bold: true }, { text: '≤15 ng/mL', bold: true }],
     },
     {
       id: 'ferritin-30',
-      x: 190, y: 420, w: 120, h: 40, variant: 'orange', icon: 'check',
+      x: 201.38, y: 495.25, w: 115.25, h: 43.25, variant: 'orange', radius: 19, dy: -1.02,
+      icon: { type: 'check', x: 203.75, y: 516.4 },
       lines: [{ text: 'Serum ferritin' }, { text: '≤30 ng/mL', bold: true }],
     },
     {
       id: 'ferritin-31-50',
-      x: 432, y: 420, w: 111, h: 40, variant: 'lavender',
+      x: 438, y: 495.25, w: 115.25, h: 43.25, variant: 'lavender', radius: 19, dy: -1.04,
       lines: [{ text: 'Serum ferritin' }, { text: '31–50 ng/mL', bold: true }],
     },
     {
+      id: 'diagnosis-30',
+      shape: 'diamond', cx: 259.98, cy: 637.91, side: 89.6, radius: 16.6, dx: -1.36, dy: -3,
+      icon: { type: 'info', x: 198.75, y: 638.15 },
+      lines: [{ text: 'Diagnosis of', bold: true }, { text: 'iron deficiency', bold: true }],
+    },
+    {
       id: 'high-risk',
-      x: 432, y: 503, w: 111, h: 38, radius: [19, 19], icon: 'info', info: 'high-risk',
+      x: 438, y: 579, w: 115.25, h: 43.25, variant: 'white', radius: 18.5, lh: 15.1, dy: 0,
+      icon: { type: 'info', x: 439, y: 602.35 }, info: 'high-risk',
       lines: [{ text: 'High-risk' }, { text: 'group?' }],
     },
     {
-      id: 'diagnosis',
-      x: 360, y: 607, w: 120, h: 106, shape: 'diamond',
+      id: 'diagnosis-50',
+      shape: 'diamond', cx: 427, cy: 747.57, side: 89.6, radius: 16.6, lh: 15, dx: -0.25, dy: -4.06,
+      icon: { type: 'info', x: 367.26, y: 748.25 },
       lines: [{ text: 'Diagnosis of', bold: true }, { text: 'iron deficiency', bold: true }],
     },
     {
       id: 'no-diagnosis',
-      x: 495, y: 607, w: 113, h: 41,
+      x: 502.25, y: 686.5, w: 115, h: 43.25, variant: 'white', radius: 18.7, dy: -0.18,
       lines: [{ text: 'No diagnosis of' }, { text: 'iron deficiency' }],
     },
   ],
-  learnMore: { x: 357, y: 735, w: 121, h: 40 },
-  legend: { x: 30, y: 828 },
-  // Popovers opened by the "i" icons (positions from the design, pointer offset along that side)
+  learnMore: { x: 370, y: 814.75, w: 115.25, h: 43.25, radius: 15.6, dy: -1.37, icon: { x: 372.6, y: 836.9 } },
+  legend: { x: 29.8, y: 909.9 },
+  // Certainty icons on the badge (centre)
+  certaintyAt: { x: 372.25, y: 413.75 },
+  // Popovers opened by the "i" icons (pointer offset along that side)
   infos: {
     'ferritin-15': {
-      x: 30, y: 287, w: 226, pointer: { side: 'bottom', at: 34 },
+      x: 29.2, y: 362.2, w: 228, pointer: { side: 'bottom', at: 34 },
       text: 'ASH suggests against using a serum ferritin threshold of ≤15 ng/mL for the diagnosis of iron deficiency',
       recommendation: 'against', certainty: 2,
     },
     'high-risk': {
-      x: 168, y: 465, w: 222, pointer: { side: 'right', at: 34 },
+      x: 174, y: 541, w: 224, pointer: { side: 'right', at: 34 },
       intro: 'For people with:',
       bullets: [
         'Heavy menstrual bleeding (HMB) or other forms of abnormal uterine bleeding (AUB) resulting in excessive blood loss',
@@ -71,15 +89,15 @@ const graph = {
     },
   },
   edges: [
-    { d: 'M368 81 V103' },
-    { d: 'M368 146 V160', arrow: true },
-    { d: 'M368 380 V400 M250 400 H488 M250 400 V420 M488 400 V420' },
-    { d: 'M488 460 V503', arrow: true },
-    // ≤30 -> diagnosis (in the design this part is under the open popover)
-    { d: 'M250 460 V660 H360', arrow: true },
-    { d: 'M488 541 V580 M420 580 H552' },
-    { d: 'M420 580 V607', arrow: true },
-    { d: 'M552 580 V607', arrow: true },
+    { d: 'M373 154 V177', width: 1.6 },
+    { d: 'M373 219 V240.6', width: 1.6, arrow: 'end' },
+    // From under the badge (its tip covers the start) down to the branch line
+    { d: 'M373 430 V477.1' },
+    { d: 'M259.5 495.3 V477.1 H495.5 V495.3' },
+    { d: 'M259.5 538.5 V575.2', arrow: 'end' },
+    { d: 'M495.5 538.5 V579.1' },
+    { d: 'M495.5 622.2 V656.1' },
+    { d: 'M427.5 684.2 V656.1 H560.4 V680.8', arrow: 'both' },
   ],
 }
 

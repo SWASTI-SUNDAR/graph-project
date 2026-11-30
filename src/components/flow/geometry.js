@@ -1,12 +1,17 @@
-// Flowchart canvas, in canvas px (= px of the graph design). The page scales it (see CharacterDetail).
-export const CANVAS_W = 640
-export const CANVAS_H = 1052
+// Flowchart canvas, in canvas px (= px of the graph design, 646 x 1152). The page scales it (see CharacterDetail).
+export const CANVAS_W = 646
+export const CANVAS_H = 1152
 
-// x of the chart's spine (top boxes + badge). The page lines it up with the selection page's column.
-export const SPINE_X = 368
+// x of the chart's spine (top boxes, badge, connectors). The page lines it up with the selection page's column.
+export const SPINE_X = 373
 
-// The badge is the selection card's art (725 x 1143) drawn 140px wide, circle top at y = 160
-export const BADGE = { left: SPINE_X - 70, top: 160, width: 140 }
+// The badge is the selection card's art (721px-wide image, tip at 1117.5), sized so its circle meets the arrow
+// (y 247.5) and its tip meets the branch line (y 456.5), where the design's badge sits
+const BADGE_W = 134.85
+export const BADGE = { left: SPINE_X - BADGE_W / 2, top: 247.5, width: BADGE_W }
+
+// Phones show the canvas from here (just above the "Concern" box); the design's top area holds a slide title we don't use
+export const MOBILE_TOP = 70
 
 // 1 design px of the 1868 x 1052 page design (same as --u in index.css)
 export const designPx = () => Math.min(window.innerWidth / 1868, window.innerHeight / 1052)

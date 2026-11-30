@@ -7,10 +7,8 @@ import { characters } from '../data/characters'
 // Fade others -> glide selected to center -> morph into the flowchart page
 const OPEN_DELAY = 950
 const STAGGER = 70
-// Entrance, in order (ms): top box -> line grows down -> bottom box -> arrow grows down -> characters one by one
-const ENTER = { concern: 80, line: 420, considerations: 620, arrow: 940 }
-const ENTER_START = 1120
-const ENTER_STAGGER = 120
+// Entrance, in order (ms): top box -> line grows down -> bottom box -> arrow grows down -> all characters together
+const ENTER = { concern: 80, line: 420, considerations: 620, arrow: 940, characters: 1120 }
 const delay = (ms) => ({ animationDelay: `${ms}ms` })
 
 // Desktop sizes are design px (--u, see index.css), measured from the design
@@ -82,11 +80,7 @@ export default function Algorithm() {
       <div className="mt-2 flex flex-wrap items-start justify-center gap-x-4 gap-y-6 sm:gap-x-6 lg:mt-0 lg:gap-x-[calc(var(--u)*57)]">
         {characters.map((c, i) => (
           // Wrapper owns the entrance animation so it never clashes with the card's select transform
-          <div
-            key={c.id}
-            className="motion-safe:animate-rise-in"
-            style={delay(ENTER_START + i * ENTER_STAGGER)}
-          >
+          <div key={c.id} className="motion-safe:animate-rise-in" style={delay(ENTER.characters)}>
             <CharacterCard
               character={c}
               status={statusOf(c.id)}

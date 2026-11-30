@@ -65,7 +65,7 @@ export default function Algorithm() {
 
   return (
     <section className="px-6 lg:px-0 lg:pr-[calc(var(--u)*38)]">
-      <BackButton to="/" animate={intro} />
+      <BackButton label='Back' to="/" animate={intro} />
 
       {/* Concern -> Considerations -> arrow down to the characters: the graph's own top boxes, in the same spot
           as on the graph page */}

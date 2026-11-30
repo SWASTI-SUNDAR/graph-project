@@ -48,7 +48,7 @@ export default function CharacterDetail() {
   return (
     <>
       {/* Outside the chart's section (which is shifted up and scrolls sideways) so it sits where it does on /algorithm */}
-      <BackButton to="/algorithm" />
+      <BackButton label='Home' to="/" />
 
       <section
         ref={stageRef}

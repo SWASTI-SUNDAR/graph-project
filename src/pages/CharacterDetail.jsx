@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
-import BackButton from '../components/BackButton'
+import HomeButton from '../components/HomeButton'
 import Flowchart from '../components/flow/Flowchart'
 import { BADGE, CANVAS_H, CANVAS_W, SPINE_X, designPx, flowScale, headSpace, isDesktop } from '../components/flow/geometry'
 import { characters } from '../data/characters'
@@ -47,8 +47,8 @@ export default function CharacterDetail() {
 
   return (
     <>
-      {/* Outside the chart's section (which is shifted up and scrolls sideways) so it sits where it does on /algorithm */}
-      <BackButton label='Home' to="/" />
+      {/* Outside the chart's section (which is shifted up and scrolls sideways) */}
+      <HomeButton />
 
       <section
         ref={stageRef}

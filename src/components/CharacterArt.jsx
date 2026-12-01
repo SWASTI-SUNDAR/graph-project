@@ -5,12 +5,11 @@ const IMAGE_H = 1121
 // (px down the 721px-wide image; the circle is the top 620px)
 const LABEL_TOP = 632
 
-// image: which export to show (defaults to the selection card's)
-export default function CharacterArt({ character, image = character.cardImage, className = '', style }) {
+export default function CharacterArt({ character, className = '', style }) {
   return (
     <div className={`@container relative aspect-[721/1121] w-full ${className}`} style={style}>
       {/* Some exports are a bit shorter (the pentagon ends higher). Pinned to the top so every circle lines up, as in the design */}
-      <img src={image} alt="" className="absolute inset-0 h-full w-full object-contain object-top" />
+      <img src={character.image} alt="" className="absolute inset-0 h-full w-full object-contain object-top" />
 
       <div
         className="absolute inset-x-[4%] flex flex-col items-center text-center text-white"

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CharacterCard from '../components/CharacterCard'
-import HomeButton from '../components/HomeButton'
 import FlowHead from '../components/flow/FlowHead'
 import { characters } from '../data/characters'
 
@@ -60,8 +59,6 @@ export default function Algorithm() {
 
   return (
     <section className="px-6 lg:px-0 lg:pr-[calc(var(--u)*38)]">
-      <HomeButton fallback="/" animate={intro} />
-
       {/* Concern -> Considerations -> arrow down to the characters: the graph's own top boxes, in the same spot
           as on the graph page */}
       <FlowHead ref={column} enter={intro ? ENTER : undefined} />

@@ -1,6 +1,7 @@
 import { COLORS } from './colors'
 
-// Icons of the graph design, drawn at its sizes (canvas px): info/tick/cross/book 22.5-23, certainty 20.5
+// Icons of the graph design, drawn at its sizes (canvas px): info/tick/cross/book 22.5-23, certainty 20.5.
+// Drawn icons use overflow="visible": their discs touch the edge of the box, which would otherwise shave off a sliver.
 
 // "More information": the client's icon file (navy disc, white italic i)
 export function InfoIcon({ size = 22.5, className = '' }) {
@@ -41,7 +42,7 @@ export function CrossIcon({ size = 23, className = '' }) {
 // "Learn more": open book in a white disc with a navy ring
 export function BookIcon({ size = 22.5, className = '', style }) {
   return (
-    <svg viewBox="0 0 22.5 22.5" width={size} height={size} className={className} style={style} aria-hidden="true">
+    <svg viewBox="0 0 22.5 22.5" width={size} height={size} className={className} style={style} overflow="visible" aria-hidden="true">
       <circle cx="11.25" cy="11.25" r="10.5" fill="white" stroke={COLORS.navy} strokeWidth="1.5" />
       <path d="M4.7 14.9H17.8V17H4.7Z" fill="#4e5661" />
       <path d="M5 6.1C7.3 5.4 9.6 5.6 11.1 6.6V15.7C9.6 14.9 7.3 14.7 5 15.3Z" fill="#b9bec4" stroke="#3c4854" strokeWidth=".8" />
@@ -55,7 +56,7 @@ export function BookIcon({ size = 22.5, className = '', style }) {
 // Certainty dot: orange plus on a light disc (the client's plus icon), white plus when not reached
 function PlusIcon({ filled, size }) {
   return (
-    <svg viewBox="0 0 20.5 20.5" width={size} height={size} aria-hidden="true">
+    <svg viewBox="0 0 20.5 20.5" width={size} height={size} overflow="visible" aria-hidden="true">
       <circle cx="10.25" cy="10.25" r="10.25" fill={COLORS.plusDisc} />
       <path d="M10.25 3.25V17.25M3.25 10.25H17.25" stroke={filled ? COLORS.plus : 'white'} strokeWidth="3.8" />
     </svg>

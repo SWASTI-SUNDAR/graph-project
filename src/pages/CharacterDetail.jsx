@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
-import HomeButton from '../components/HomeButton'
 import Flowchart from '../components/flow/Flowchart'
 import { BADGE, CANVAS_H, CANVAS_W, SPINE_X, designPx, flowScale, headSpace, isDesktop } from '../components/flow/geometry'
 import { characters } from '../data/characters'
@@ -46,23 +45,18 @@ export default function CharacterDetail() {
   if (!character) return <Navigate to="/algorithm" replace />
 
   return (
-    <>
-      {/* Outside the chart's section (which is shifted up and scrolls sideways) */}
-      <HomeButton />
-
-      <section
-        ref={stageRef}
-        className="overflow-x-auto overflow-y-hidden overscroll-x-contain pb-10 pr-4 lg:pr-0"
-        // When it scrolls, enough room on the right that it can scroll as far as that
-        style={{ marginTop: top, paddingRight: scrolls ? Math.max(SIDE_GAP, right) : undefined }}
+    <section
+      ref={stageRef}
+      className="overflow-x-auto overflow-y-hidden overscroll-x-contain pb-10 pr-4 lg:pr-0"
+      // When it scrolls, enough room on the right that it can scroll as far as that
+      style={{ marginTop: top, paddingRight: scrolls ? Math.max(SIDE_GAP, right) : undefined }}
+    >
+      <div
+        className="relative"
+        style={{ width: CANVAS_W * scale, height: CANVAS_H * scale, marginLeft: Math.max(SIDE_GAP, left) }}
       >
-        <div
-          className="relative"
-          style={{ width: CANVAS_W * scale, height: CANVAS_H * scale, marginLeft: Math.max(SIDE_GAP, left) }}
-        >
-          <Flowchart flow={flows[id]} character={character} style={{ transform: `scale(${scale})` }} />
-        </div>
-      </section>
-    </>
+        <Flowchart flow={flows[id]} character={character} style={{ transform: `scale(${scale})` }} />
+      </div>
+    </section>
   )
 }

@@ -1,5 +1,6 @@
-// Flowchart canvas, in canvas px (= px of the graph design, 646 x 1152). The page scales it (see CharacterDetail).
-export const CANVAS_W = 646
+// Flowchart canvas, in canvas px (= px of the graph design, 646 x 1152, widened on the right for the one-line boxes).
+// The page scales it (see CharacterDetail).
+export const CANVAS_W = 735
 export const CANVAS_H = 1152
 
 // x of the chart's spine (top boxes, badge, connectors). The page lines it up with the selection page's column.

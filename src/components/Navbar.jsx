@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { images } from '../data/images'
 import Modal from './modals/Modal'
 import AbbreviationsContent from './modals/AbbreviationsContent'
@@ -13,6 +13,15 @@ const links = [
   { modal: 'resources', label: 'Useful resources' },
 ]
 
+// "Home": last item (after "Useful resources"), on the selection and graph pages only. Works as a back button (returns to the page you came
+// from, like the browser's back); opened straight from a link (nothing of ours to go back to), it goes here instead.
+const homeFallback = (pathname) => {
+  const path = pathname.replace(/\/+$/, '')
+  if (path === '/algorithm') return '/'
+  if (path.startsWith('/algorithm/')) return '/algorithm'
+  return null
+}
+
 const modals = {
   abbreviations: { title: 'Abbreviations', Content: AbbreviationsContent },
   resources: { title: 'Useful Resources', Content: ResourcesContent },
@@ -22,6 +31,17 @@ const modals = {
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [modal, setModal] = useState(null)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const home = homeFallback(location.pathname)
+
+  const goBack = (e) => {
+    setOpen(false)
+    // 'default' = the first page of this visit, so the link's own target is used
+    if (location.key === 'default') return
+    e.preventDefault()
+    navigate(-1)
+  }
 
   const openModal = (key) => {
     setOpen(false)
@@ -65,6 +85,11 @@ export default function Navbar() {
             </NavLink>
           ),
         )}
+        {home && (
+          <Link to={home} viewTransition onClick={goBack} className={desktopItem(false, links.length)}>
+            Home
+          </Link>
+        )}
       </nav>
 
       <button
@@ -91,6 +116,11 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ),
+          )}
+          {home && (
+            <Link to={home} viewTransition onClick={goBack} className={mobileItem(false)}>
+              Home
+            </Link>
           )}
         </nav>
       )}

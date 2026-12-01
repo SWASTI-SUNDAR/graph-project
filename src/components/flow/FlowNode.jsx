@@ -64,8 +64,13 @@ export default function FlowNode({ node, shared = false, revealDelay, onInfo, in
         }}
       >
         {lines.map((line, i) => (
-          <span key={i} className={line.bold ? 'font-bold' : undefined}>
-            {line.text}
+          <span key={i}>
+            {/* A line is one { text, bold } or several (mixed weights on one line) */}
+            {(Array.isArray(line) ? line : [line]).map((part, j) => (
+              <span key={j} className={part.bold ? 'font-bold' : undefined}>
+                {part.text}
+              </span>
+            ))}
           </span>
         ))}
       </p>

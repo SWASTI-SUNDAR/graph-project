@@ -7,7 +7,8 @@ const sections = ['Design and Planning', 'Conduct and Operations', 'Analysis and
 const FADE = 'motion-safe:animate-fade-up'
 const delay = (ms) => ({ animationDelay: `${ms}ms` })
 
-// Desktop sizes use --u (1 design px on the 1868x1052 design, see index.css)
+// Desktop sizes use --u (1 design px on the 1868x1052 design, see index.css).
+// &nbsp; before each block's last word: a word is never left alone on the last line.
 export default function Home() {
   return (
     <section className="grid gap-10 px-6 pt-6 lg:block lg:p-0 lg:pl-[calc(var(--u)*140)] lg:pt-[calc(var(--u)*56)]">
@@ -16,11 +17,11 @@ export default function Home() {
           style={delay(100)}
           className={`${FADE} text-3xl font-bold leading-tight md:text-4xl lg:text-[calc(var(--u)*64)] lg:leading-none`}
         >
-          ASH Iron deficiency algorithm
+          ASH Iron deficiency&nbsp;algorithm
         </h1>
 
         <div className="mt-5 text-base leading-snug lg:mt-[calc(var(--u)*51)] lg:text-[calc(var(--u)*23)] lg:leading-[calc(var(--u)*32)]">
-          <p className={FADE} style={delay(250)}>This scrollable map is split into 3 sections:</p>
+          <p className={FADE} style={delay(250)}>This scrollable map is split into 3&nbsp;sections:</p>
           <ul className="mt-4 list-disc pl-6 marker:text-[0.7em] lg:mt-[calc(var(--u)*38)] lg:pl-[calc(var(--u)*39)]">
             {sections.map((s, i) => (
               <li key={s} className={FADE} style={delay(350 + i * 90)}>
@@ -29,7 +30,7 @@ export default function Home() {
             ))}
           </ul>
           <p style={delay(650)} className={`${FADE} mt-4 lg:mt-[calc(var(--u)*24)] lg:max-w-[calc(var(--u)*990)]`}>
-            Here you'll find an explanation of the key stages to consider when setting up your own clinical trial.
+            Here you'll find an explanation of the key stages to consider when setting up your own clinical&nbsp;trial.
           </p>
         </div>
 
@@ -50,9 +51,9 @@ export default function Home() {
           <p>
             This map was created by ASH with funding support from The ASH Health Impact Collective, Genentech, Kite,
             J&amp;J Innovative Medicine and AbbVie. Together we are committed to ensuring access to life-saving clinical
-            trials and research.
+            trials and&nbsp;research.
           </p>
-          <p>View the ASH® TOOLKIT to support inclusion and expand access in clinical trials.</p>
+          <p>View the ASH® TOOLKIT to support inclusion and expand access in clinical&nbsp;trials.</p>
         </div>
       </div>
 

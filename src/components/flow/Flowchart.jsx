@@ -76,7 +76,7 @@ export default function Flowchart({ flow, character, scale }) {
         {learnMore && (
           <button
             type="button"
-            className="motion-safe:animate-node-in absolute text-[13.2px] font-bold leading-4 text-white transition-[filter] hover:brightness-125"
+            className="motion-safe:animate-node-in absolute cursor-pointer text-[13.2px] font-bold leading-4 text-white transition-[filter] hover:brightness-125"
             style={{
               left: learnMore.x,
               top: learnMore.y,

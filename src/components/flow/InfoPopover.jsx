@@ -44,7 +44,7 @@ export default function InfoPopover({ info, onClose }) {
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute grid place-items-center rounded-full bg-white text-navy transition-transform hover:scale-110"
+        className="absolute grid cursor-pointer place-items-center rounded-full bg-white text-navy transition-transform hover:scale-110"
         style={{ top: INSET, right: INSET, width: CLOSE, height: CLOSE }}
       >
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">

@@ -21,9 +21,9 @@ export default function CharacterCard({ character, status = 'idle', offset = 0, 
       aria-label={character.label.replace('\n', ' ')}
       style={style}
       // Phones: two cards per row; desktop: 260 design px
-      className={`group relative block w-[min(10rem,calc((100vw-4rem)/2))] transition-[transform,opacity] ease-soft will-change-transform sm:w-44 lg:w-[calc(var(--u)*260)] ${
-        selected ? 'z-10 duration-[850ms]' : ''
-      } ${hidden ? 'pointer-events-none opacity-0 duration-[550ms]' : ''}`}
+      className={`group relative block w-[min(10rem,calc((100vw-4rem)/2))] transition-[transform,opacity] will-change-transform sm:w-44 lg:w-[calc(var(--u)*260)] ${
+        selected ? 'z-10 duration-[650ms] ease-glide' : 'ease-soft'
+      } ${hidden ? 'pointer-events-none opacity-0 duration-500' : ''}`}
     >
       <CharacterArt
         character={character}

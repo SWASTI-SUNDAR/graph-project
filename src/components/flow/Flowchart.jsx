@@ -12,8 +12,8 @@ import { BADGE, CANVAS_H, CANVAS_W } from './geometry'
 // The two boxes also shown on the selection page: on screen from the first frame
 const SHARED = new Set(head.nodes.map((n) => n.id))
 
-// Everything else unfolds top -> bottom right after the page opens (ms)
-const revealDelay = (y) => `${Math.round(250 + Math.max(0, y - 470) * 1.2)}ms`
+// Everything else unfolds top -> bottom right after the page opens (ms), starting while the page change still runs
+const revealDelay = (y) => `${Math.round(100 + Math.max(0, y - 470) * 1.2)}ms`
 // First y of an edge path, e.g. 'M373 430 V477' -> 430
 const startY = (d) => parseFloat(d.split(' ')[1])
 

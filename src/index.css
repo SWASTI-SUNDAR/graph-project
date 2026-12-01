@@ -23,6 +23,8 @@
   --font-sans: "Arial Nova", Arial, Helvetica, sans-serif;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Opening a character: the card's glide eases in and out, so it keeps moving until it lands and the graph opens */
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
   --animate-page-in: page-in 700ms var(--ease-soft) backwards;
 
   /* backwards fill: only holds the start state during the delay, then lets go of transform */

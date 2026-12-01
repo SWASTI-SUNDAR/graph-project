@@ -4,8 +4,10 @@ import CharacterCard from '../components/CharacterCard'
 import FlowHead from '../components/flow/FlowHead'
 import { characters } from '../data/characters'
 
-// Fade others -> glide selected to center -> morph into the flowchart page
-const OPEN_DELAY = 950
+// Fade others -> glide selected to center -> morph into the flowchart page, with no pause in between:
+// the page opens the moment the glide lands (GLIDE_DELAY + the card's 650ms glide), the graph then unfolds at once
+const GLIDE_DELAY = 60
+const OPEN_DELAY = GLIDE_DELAY + 650
 const STAGGER = 70
 // Entrance, in order (ms): top box -> line grows down -> bottom box -> arrow grows down -> all characters together
 // (keys: the ids of the graph's top boxes and connectors, see data/flows.js)
@@ -72,7 +74,7 @@ export default function Algorithm() {
               status={statusOf(c.id)}
               offset={selected?.id === c.id ? selected.offset : 0}
               // Cards closest to the selected one fade first, rippling outwards
-              delay={selected ? (selected.id === c.id ? 120 : (Math.abs(i - selected.index) - 1) * STAGGER) : 0}
+              delay={selected ? (selected.id === c.id ? GLIDE_DELAY : (Math.abs(i - selected.index) - 1) * STAGGER) : 0}
               onSelect={handleSelect}
             />
           </div>

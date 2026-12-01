@@ -86,7 +86,7 @@ export default function Navbar() {
           ),
         )}
         {home && (
-          <Link to={home} viewTransition onClick={goBack} className={desktopItem(false, links.length)}>
+          <Link to={home} onClick={goBack} className={desktopItem(false, links.length)}>
             Home
           </Link>
         )}
@@ -118,7 +118,7 @@ export default function Navbar() {
             ),
           )}
           {home && (
-            <Link to={home} viewTransition onClick={goBack} className={mobileItem(false)}>
+            <Link to={home} onClick={goBack} className={mobileItem(false)}>
               Home
             </Link>
           )}

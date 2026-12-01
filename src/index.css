@@ -136,21 +136,6 @@ body {
   @apply bg-page text-navy font-sans antialiased;
 }
 
-/* Opening a character: the character stays put, the two boxes glide into the graph's boxes,
-   and everything else softly crossfades (the graph's other nodes then appear on their own) */
-::view-transition-group(character-hero),
-::view-transition-group(flow-concern),
-::view-transition-group(flow-considerations) {
-  animation-duration: 650ms;
-  animation-timing-function: var(--ease-soft);
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 400ms;
-  animation-timing-function: var(--ease-glide);
-}
-
 /* Opening a character: the footer decoration slides away with the other cards. The graph page is long, so its
    footer is far below the screen: without this the footer would vanish at the switch */
 [data-footer] {
@@ -161,12 +146,4 @@ body {
 body:has([data-opening]) [data-footer] {
   opacity: 0;
   transform: translateY(100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
 }

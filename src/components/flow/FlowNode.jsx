@@ -13,11 +13,11 @@ const variants = {
 const ICON = 22.5
 
 // Box or diamond (rounded square turned 45deg), both with a 2px navy border, and centred text; see data/flows.js.
-// shared: one of the two top boxes that are also on the selection page. They are on screen from the first
-// frame (the browser glides them over from that page); every other node fades in after `revealDelay`.
+// shared: one of the two top boxes (drawn by FlowHead, the same on both pages): no fade-in of its own.
+// Every other node fades in after `revealDelay`.
 // className / style: extra classes and styles on the node (the selection page's entrance)
 export default function FlowNode({ node, shared = false, revealDelay, onInfo, infoOpen, className = '', style }) {
-  const { id, shape = 'box', variant = 'process', icon, info, lines, radius = 0, lh = 16, dx = 0, dy = 0 } = node
+  const { shape = 'box', variant = 'process', icon, info, lines, radius = 0, lh = 16, dx = 0, dy = 0 } = node
   const diamond = shape === 'diamond'
   // Outer box in canvas px (a diamond's box is its unturned square)
   const box = diamond
@@ -33,7 +33,7 @@ export default function FlowNode({ node, shared = false, revealDelay, onInfo, in
         top: box.y,
         width: box.w,
         height: box.h,
-        ...(shared ? { viewTransitionName: `flow-${id}` } : { animationDelay: revealDelay }),
+        ...(!shared && { animationDelay: revealDelay }),
         ...style,
       }}
     >

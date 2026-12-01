@@ -18,10 +18,13 @@ const measure = () => {
   return { scale, space: headSpace(scale) }
 }
 
-// The graph's top boxes, for the selection page: same boxes, text, size and screen position as on the graph page,
-// so opening a character doesn't move them. Fills the space above the cards (headSpace), drawn from its bottom.
+// The graph's top boxes (Concern -> Considerations -> arrow down to the character). One component for both pages:
+// the selection page shows it above the cards, the graph page over its chart (onChart), at the same screen spot,
+// size and scale, so opening a character changes nothing up here. Fills the space above the character (headSpace),
+// drawn from its bottom.
 // enter: entrance delay (ms) per node / connector id, or nothing to show it straight away.
-export default function FlowHead({ ref, enter }) {
+// onChart: placed inside the graph page's chart box (screen px, chart's top-left = 0,0) at its canvas spot.
+export default function FlowHead({ ref, enter, onChart = false }) {
   const [{ scale, space }, setLayout] = useState(measure)
 
   useLayoutEffect(() => {
@@ -34,13 +37,17 @@ export default function FlowHead({ ref, enter }) {
     enter ? { className: cls, style: { animationDelay: `${enter[id]}ms` } } : {}
 
   return (
-    <div ref={ref} className="relative mx-auto" style={{ width: W * scale, height: space }}>
+    <div
+      ref={ref}
+      className={onChart ? 'absolute' : 'relative mx-auto'}
+      style={{ width: W * scale, height: space, ...(onChart && { left: LEFT * scale, top: BADGE.top * scale - space }) }}
+    >
       <div
         className="absolute left-0 origin-top-left"
         style={{ top: space - H * scale, width: W, height: H, transform: `scale(${scale})`, color: COLORS.navy }}
       >
         <svg className="absolute inset-0 overflow-visible" viewBox={`${LEFT} ${TOP} ${W} ${H}`} fill="none" aria-hidden="true">
-          <ArrowMarker />
+          <ArrowMarker id="flow-head-arrow" />
           {head.edges.map((e) => {
             const { className = '', style } = entrance(e.id, 'motion-safe:animate-grow-down')
             return (
@@ -49,7 +56,7 @@ export default function FlowHead({ ref, enter }) {
                 d={e.d}
                 stroke={COLORS.navy}
                 strokeWidth={2}
-                markerEnd={e.arrow ? 'url(#flow-arrow)' : undefined}
+                markerEnd={e.arrow ? 'url(#flow-head-arrow)' : undefined}
                 // Grows down from its own top
                 className={`origin-top [transform-box:fill-box] ${className}`}
                 style={style}

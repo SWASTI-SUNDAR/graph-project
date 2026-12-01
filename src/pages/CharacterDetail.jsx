@@ -36,10 +36,14 @@ export default function CharacterDetail() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Phones / tablets: the chart is wider than the screen, so start scrolled with the character in the middle
+  // Phones / tablets: the chart is wider than the screen, so start scrolled with the character in the middle.
+  // Scroll by whole px (fractions get rounded away), with the chart's margin taking the fraction instead,
+  // so the character lands exactly on the card's spot
   const scrolls = left < SIDE_GAP
+  const scrollX = scrolls ? Math.ceil(SIDE_GAP - left) : 0
+  const marginLeft = left + scrollX
   useLayoutEffect(() => {
-    if (stageRef.current) stageRef.current.scrollLeft = Math.max(0, SIDE_GAP - left)
+    if (stageRef.current) stageRef.current.scrollLeft = scrollX
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!character) return <Navigate to="/algorithm" replace />
@@ -53,9 +57,9 @@ export default function CharacterDetail() {
     >
       <div
         className="relative"
-        style={{ width: CANVAS_W * scale, height: CANVAS_H * scale, marginLeft: Math.max(SIDE_GAP, left) }}
+        style={{ width: CANVAS_W * scale, height: CANVAS_H * scale, marginLeft }}
       >
-        <Flowchart flow={flows[id]} character={character} style={{ transform: `scale(${scale})` }} />
+        <Flowchart flow={flows[id]} character={character} scale={scale} />
       </div>
     </section>
   )

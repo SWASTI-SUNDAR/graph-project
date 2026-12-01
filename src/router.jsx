@@ -5,8 +5,8 @@ import Algorithm from './pages/Algorithm'
 import CharacterDetail from './pages/CharacterDetail'
 import Cases from './pages/Cases'
 
-// A data router: only this kind runs the animated page changes (`viewTransition` on links and navigate),
-// e.g. a character card turning into the graph's badge. <BrowserRouter> ignores them and just swaps the page.
+// Data router (React Router's recommended setup). Pages change without the browser's page-change animation:
+// opening a character is choreographed by the pages themselves (see pages/Algorithm.jsx).
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Layout />}>

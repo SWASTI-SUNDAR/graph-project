@@ -4,11 +4,12 @@ import CharacterCard from '../components/CharacterCard'
 import FlowHead from '../components/flow/FlowHead'
 import { characters } from '../data/characters'
 
-// Fade others (and the footer) -> glide selected to the badge's spot -> the graph page opens around it, no pause between.
-// Everything else is gone by then, so the selection page's last frame is the graph page's first: the switch can't be seen.
-// The page opens as the glide lands (its last fraction of a px, the browser's page change carries on).
+// Fade others (and the footer) -> glide selected to the badge's spot -> the graph page opens around it.
+// Everything else is gone by then and the graph page draws the top boxes and the character with the very same pieces
+// at the very same spot, so the selection page's last frame is the graph page's first: the switch can't be seen.
+// No browser page-change animation (it would redraw them as stretched snapshots). Opens just after the glide ends.
 const GLIDE_DELAY = 60
-const OPEN_DELAY = GLIDE_DELAY + 580
+const OPEN_DELAY = GLIDE_DELAY + 650 + 40
 // Other cards fade one after another from the selected one outwards (450ms each), all gone by OPEN_DELAY
 const STAGGER = 60
 // Entrance, in order (ms): top box -> line grows down -> bottom box -> arrow grows down -> all characters together
@@ -63,7 +64,7 @@ export default function Algorithm() {
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
 
     setSelected({ id, offset, index: characters.findIndex((c) => c.id === id) })
-    timer.current = setTimeout(() => navigate(`/algorithm/${id}`, { viewTransition: true }), OPEN_DELAY)
+    timer.current = setTimeout(() => navigate(`/algorithm/${id}`), OPEN_DELAY)
   }
 
   const statusOf = (id) => (!selected ? 'idle' : selected.id === id ? 'selected' : 'hidden')

@@ -4,11 +4,13 @@ import CharacterCard from '../components/CharacterCard'
 import FlowHead from '../components/flow/FlowHead'
 import { characters } from '../data/characters'
 
-// Fade others -> glide selected to center -> morph into the flowchart page, with no pause in between:
-// the page opens the moment the glide lands (GLIDE_DELAY + the card's 650ms glide), the graph then unfolds at once
+// Fade others (and the footer) -> glide selected to the badge's spot -> the graph page opens around it, no pause between.
+// Everything else is gone by then, so the selection page's last frame is the graph page's first: the switch can't be seen.
+// The page opens as the glide lands (its last fraction of a px, the browser's page change carries on).
 const GLIDE_DELAY = 60
-const OPEN_DELAY = GLIDE_DELAY + 650
-const STAGGER = 70
+const OPEN_DELAY = GLIDE_DELAY + 580
+// Other cards fade one after another from the selected one outwards (450ms each), all gone by OPEN_DELAY
+const STAGGER = 60
 // Entrance, in order (ms): top box -> line grows down -> bottom box -> arrow grows down -> all characters together
 // (keys: the ids of the graph's top boxes and connectors, see data/flows.js)
 const ENTER = { concern: 80, line: 420, considerations: 620, arrow: 940, characters: 1120 }
@@ -48,10 +50,17 @@ export default function Algorithm() {
     e.preventDefault()
     if (selected) return
 
-    // Glide the card under the boxes' column; the graph page draws its badge at exactly that spot
+    // Glide the card straight to where the graph page draws its badge: under the boxes' column, in the first row
+    // (phones / tablets have several rows: a lower card glides up diagonally, in one move)
     const rect = e.currentTarget.getBoundingClientRect()
     const col = column.current.getBoundingClientRect()
-    const offset = col.left + col.width / 2 - (rect.left + rect.width / 2)
+    const cell = e.currentTarget.parentElement
+    const offset = {
+      x: col.left + col.width / 2 - (rect.left + rect.width / 2),
+      y: cell.parentElement.firstElementChild.offsetTop - cell.offsetTop,
+    }
+    // Scrolled down to a lower card (phones): back to the top with it, so the graph opens at its top
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
 
     setSelected({ id, offset, index: characters.findIndex((c) => c.id === id) })
     timer.current = setTimeout(() => navigate(`/algorithm/${id}`, { viewTransition: true }), OPEN_DELAY)
@@ -60,7 +69,8 @@ export default function Algorithm() {
   const statusOf = (id) => (!selected ? 'idle' : selected.id === id ? 'selected' : 'hidden')
 
   return (
-    <section className="px-6 lg:px-0 lg:pr-[calc(var(--u)*38)]">
+    // data-opening: a character is opening (the footer slides away, see index.css)
+    <section data-opening={selected ? '' : undefined} className="px-6 lg:px-0 lg:pr-[calc(var(--u)*38)]">
       {/* Concern -> Considerations -> arrow down to the characters: the graph's own top boxes, in the same spot
           as on the graph page */}
       <FlowHead ref={column} enter={intro ? ENTER : undefined} />
@@ -72,7 +82,7 @@ export default function Algorithm() {
             <CharacterCard
               character={c}
               status={statusOf(c.id)}
-              offset={selected?.id === c.id ? selected.offset : 0}
+              offset={selected?.id === c.id ? selected.offset : undefined}
               // Cards closest to the selected one fade first, rippling outwards
               delay={selected ? (selected.id === c.id ? GLIDE_DELAY : (Math.abs(i - selected.index) - 1) * STAGGER) : 0}
               onSelect={handleSelect}

@@ -12,8 +12,8 @@ import { BADGE, CANVAS_H, CANVAS_W } from './geometry'
 // The two boxes also shown on the selection page: on screen from the first frame
 const SHARED = new Set(head.nodes.map((n) => n.id))
 
-// Everything else unfolds top -> bottom right after the page opens (ms), starting while the page change still runs
-const revealDelay = (y) => `${Math.round(100 + Math.max(0, y - 470) * 1.2)}ms`
+// Everything else unfolds top -> bottom as soon as the page opens (ms), one row after another
+const revealDelay = (y) => `${Math.round(Math.max(0, y - 470) * 1.8)}ms`
 // First y of an edge path, e.g. 'M373 430 V477' -> 430
 const startY = (d) => parseFloat(d.split(' ')[1])
 
@@ -50,8 +50,8 @@ export default function Flowchart({ flow, character, style }) {
               strokeWidth={2}
               markerStart={e.arrow === 'both' ? 'url(#flow-arrow)' : undefined}
               markerEnd={e.arrow ? 'url(#flow-arrow)' : undefined}
-              className={isTop ? '' : 'motion-safe:animate-fade-in'}
-              style={isTop ? undefined : { animationDuration: '600ms', animationDelay: revealDelay(y) }}
+              className={isTop ? '' : 'motion-safe:animate-line-in'}
+              style={isTop ? undefined : { animationDelay: revealDelay(y) }}
             />
           )
         })}

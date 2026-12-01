@@ -23,7 +23,7 @@
   --font-sans: "Arial Nova", Arial, Helvetica, sans-serif;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Opening a character: the card's glide eases in and out, so it keeps moving until it lands and the graph opens */
+  /* Opening a character: the card's glide and the fades around it ease in and out, so nothing snaps away or in */
   --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
   --animate-page-in: page-in 700ms var(--ease-soft) backwards;
 
@@ -32,8 +32,9 @@
   --animate-fade-in: fade-in 300ms ease-out backwards;
   --animate-modal-in: modal-in 450ms var(--ease-soft) backwards;
 
-  /* Graph page: nodes appearing around the character, and the info callouts */
-  --animate-node-in: node-in 650ms var(--ease-soft) backwards;
+  /* Graph page: nodes and lines appearing around the character (gradually: an even fade, not a pop), and the info callouts */
+  --animate-node-in: node-in 750ms ease backwards;
+  --animate-line-in: fade-in 750ms ease backwards;
   --animate-pop-in: pop-in 220ms var(--ease-soft) backwards;
 
   /* Connector lines drawing downwards (use with origin-top) */
@@ -147,7 +148,19 @@ body {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 400ms;
-  animation-timing-function: var(--ease-soft);
+  animation-timing-function: var(--ease-glide);
+}
+
+/* Opening a character: the footer decoration slides away with the other cards. The graph page is long, so its
+   footer is far below the screen: without this the footer would vanish at the switch */
+[data-footer] {
+  transition:
+    opacity 600ms ease-in,
+    transform 600ms var(--ease-glide);
+}
+body:has([data-opening]) [data-footer] {
+  opacity: 0;
+  transform: translateY(100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

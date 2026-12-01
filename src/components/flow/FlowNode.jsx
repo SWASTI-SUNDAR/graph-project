@@ -88,7 +88,7 @@ export default function FlowNode({ node, shared = false, revealDelay, onInfo, in
               onClick={() => onInfo?.(info)}
               aria-label="More info"
               aria-expanded={infoOpen}
-              className="block rounded-full transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              className="block cursor-pointer rounded-full transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
             >
               <InfoIcon size={ICON} className="block" />
             </button>

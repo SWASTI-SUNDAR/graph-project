@@ -7,6 +7,8 @@ import { Certainty, CheckIcon, CrossIcon } from './Icons'
 const PAD = 12
 const CLOSE = 22
 const INSET = 8
+// Rounded corners, small enough that the pointer (34px in from a corner) still meets a straight edge
+const RADIUS = 7
 
 // Navy callout opened by an "i" icon. The pointer sits on one side, `at` px along it, aimed at the icon.
 const pointers = {
@@ -31,6 +33,7 @@ export default function InfoPopover({ info, onClose }) {
         ...(bottom != null ? { bottom: CANVAS_H - bottom } : { top: y }),
         width: w,
         padding: PAD,
+        borderRadius: RADIUS,
         transformOrigin: origin,
         background: COLORS.navy,
       }}

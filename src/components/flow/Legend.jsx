@@ -5,6 +5,7 @@ import { BookIcon, Certainty, CheckIcon, CrossIcon, InfoIcon } from './Icons'
 // Text is placed by its top with line-height 1; for Arial the baseline then sits 0.847em below that.
 const W = 365.3
 const H = 216.1
+const RADIUS = 7
 
 const Text = ({ x, y, size, bold, children }) => (
   <span
@@ -26,8 +27,11 @@ const Rule = ({ y, h }) => <span className="absolute inset-x-0" style={{ top: y,
 
 export default function Legend() {
   return (
-    <div className="relative bg-white" style={{ width: W, height: H, color: COLORS.navy }}>
-      <span className="absolute inset-0 border-solid" style={{ borderWidth: 1.6, borderColor: COLORS.navy }} />
+    <div className="relative bg-white" style={{ width: W, height: H, color: COLORS.navy, borderRadius: RADIUS }}>
+      <span
+        className="absolute inset-0 border-solid"
+        style={{ borderWidth: 1.6, borderColor: COLORS.navy, borderRadius: RADIUS }}
+      />
 
       <Text x={13.45} y={11.68} size={14.4} bold>
         Recommendation strength
@@ -60,7 +64,7 @@ export default function Legend() {
       <Rule y={172.4} h={1.9} />
 
       <At x={20.45} y={193.1} size={22.5}>
-        <InfoIcon size={22.5} />
+        <InfoIcon size={22.5} className="cursor-pointer" />
       </At>
       <At x={47.4} y={193.25} size={22.5}>
         <BookIcon size={22.5} />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { images } from '../data/images'
 import Modal from './modals/Modal'
 import AbbreviationsContent from './modals/AbbreviationsContent'
@@ -13,14 +13,9 @@ const links = [
   { modal: 'resources', label: 'Useful resources' },
 ]
 
-// "Home": last item (after "Useful resources"), on the selection and graph pages only. Works as a back button (returns to the page you came
-// from, like the browser's back); opened straight from a link (nothing of ours to go back to), it goes here instead.
-const homeFallback = (pathname) => {
-  const path = pathname.replace(/\/+$/, '')
-  if (path === '/algorithm') return '/'
-  if (path.startsWith('/algorithm/')) return '/algorithm'
-  return null
-}
+// "Home": last item (after "Useful resources"), on every page. On a character's graph it goes to the character
+// selection; everywhere else to the home page.
+const homeTarget = (pathname) => (/^\/algorithm\/[^/]+/.test(pathname) ? '/algorithm' : '/')
 
 const modals = {
   abbreviations: { title: 'Abbreviations', Content: AbbreviationsContent },
@@ -31,25 +26,19 @@ const modals = {
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [modal, setModal] = useState(null)
-  const navigate = useNavigate()
-  const location = useLocation()
-  const home = homeFallback(location.pathname)
-
-  const goBack = (e) => {
-    setOpen(false)
-    // 'default' = the first page of this visit, so the link's own target is used
-    if (location.key === 'default') return
-    e.preventDefault()
-    navigate(-1)
-  }
+  const { pathname } = useLocation()
+  const home = homeTarget(pathname)
+  // Underlined like the other items while on the home page
+  const atHome = pathname === '/'
 
   const openModal = (key) => {
     setOpen(false)
     setModal(key)
   }
 
+  // Items 64 design px apart (32 each side of the dividers), so the row stays clear of the banner's blue line
   const desktopItem = (active, i) =>
-    `px-[calc(var(--u)*47)] leading-[calc(var(--u)*37)] last:pr-0 cursor-pointer ${i > 0 ? 'border-l-2 border-white' : ''} ${active ? 'underline underline-offset-4' : 'hover:underline underline-offset-4'}`
+    `px-[calc(var(--u)*32)] leading-[calc(var(--u)*37)] last:pr-0 cursor-pointer ${i > 0 ? 'border-l-2 border-white' : ''} ${active ? 'underline underline-offset-4' : 'hover:underline underline-offset-4'}`
 
   const mobileItem = (active) => `px-5 py-3 text-left ${active ? 'bg-white/15' : 'hover:bg-white/10'}`
 
@@ -73,7 +62,7 @@ export default function Navbar() {
       {/* Fades in after the orange shape slides in, so the white text is never on the grey */}
       <nav
         style={{ animationDuration: '700ms', animationDelay: '500ms' }}
-        className="motion-safe:animate-fade-in hidden font-semibold text-white lg:absolute lg:right-[calc(var(--u)*62)] lg:top-[calc(var(--u)*40)] lg:flex lg:text-[calc(var(--u)*21)]">
+        className="motion-safe:animate-fade-in hidden font-semibold text-white lg:absolute lg:right-[calc(var(--u)*40)] lg:top-[calc(var(--u)*40)] lg:flex lg:text-[calc(var(--u)*21)]">
         {links.map((link, i) =>
           link.modal ? (
             <button key={link.modal} type="button" onClick={() => openModal(link.modal)} className={desktopItem(modal === link.modal, i)}>
@@ -85,11 +74,9 @@ export default function Navbar() {
             </NavLink>
           ),
         )}
-        {home && (
-          <Link to={home} onClick={goBack} className={desktopItem(false, links.length)}>
-            Home
-          </Link>
-        )}
+        <Link to={home} className={desktopItem(atHome, links.length)}>
+          Home
+        </Link>
       </nav>
 
       <button
@@ -117,11 +104,9 @@ export default function Navbar() {
               </NavLink>
             ),
           )}
-          {home && (
-            <Link to={home} onClick={goBack} className={mobileItem(false)}>
-              Home
-            </Link>
-          )}
+          <Link to={home} onClick={() => setOpen(false)} className={mobileItem(atHome)}>
+            Home
+          </Link>
         </nav>
       )}
 

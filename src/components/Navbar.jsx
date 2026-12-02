@@ -36,11 +36,12 @@ export default function Navbar() {
     setModal(key)
   }
 
-  // Items 64 design px apart (32 each side of the dividers), so the row stays clear of the banner's blue line
+  // Items 64 design px apart (32 each side of the dividers), so the row stays clear of the banner's blue line.
+  // Underlined only when it's the current page / open popup (no underline on hover)
   const desktopItem = (active, i) =>
-    `px-[calc(var(--u)*32)] leading-[calc(var(--u)*37)] last:pr-0 cursor-pointer ${i > 0 ? 'border-l-2 border-white' : ''} ${active ? 'underline underline-offset-4' : 'hover:underline underline-offset-4'}`
+    `px-[calc(var(--u)*32)] leading-[calc(var(--u)*37)] last:pr-0 cursor-pointer ${i > 0 ? 'border-l-2 border-white' : ''} ${active ? 'underline underline-offset-4' : ''}`
 
-  const mobileItem = (active) => `px-5 py-3 text-left ${active ? 'bg-white/15' : 'hover:bg-white/10'}`
+  const mobileItem = (active) => `cursor-pointer px-5 py-3 text-left ${active ? 'bg-white/15' : 'hover:bg-white/10'}`
 
   const ActiveModal = modal && modals[modal]
 
@@ -82,7 +83,7 @@ export default function Navbar() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="self-start rounded-md bg-navy p-2 text-white lg:hidden"
+        className="cursor-pointer self-start rounded-md bg-navy p-2 text-white lg:hidden"
         aria-label="Toggle menu"
         aria-expanded={open}
       >

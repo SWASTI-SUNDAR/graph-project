@@ -127,11 +127,13 @@
   --u: min(calc(100vw / 1868), calc(100vh / 1052));
 }
 
-/* Same page width whether or not a page scrolls (the graph page does), so nothing shifts between pages:
-   the vertical scrollbar's space is always kept, and the scrollbar is always shown */
-html {
-  scrollbar-gutter: stable;
-  overflow-y: scroll;
+/* Big screens (lg, 1024px+): same page width whether or not a page scrolls (the graph page does), so nothing
+   shifts between pages: the vertical scrollbar's space is always kept, and the scrollbar is always shown */
+@media (min-width: 64rem) {
+  html {
+    scrollbar-gutter: stable;
+    overflow-y: scroll;
+  }
 }
 
 body {

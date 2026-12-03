@@ -138,11 +138,26 @@ const graph = {
   ],
 }
 
-// Same graph for every character until their own designs arrive; only the character art changes
+// The graph with another "High-risk group?" label, in a box `w` wide: still centred on its branch, so its left end
+// (with the "i") moves out by half the extra width, and the popover with it
+function withHighRisk(base, label, w) {
+  const box = base.nodes.find((n) => n.id === 'high-risk')
+  const dx = (box.w - w) / 2
+  return {
+    ...base,
+    nodes: base.nodes.map((n) =>
+      n === box ? { ...n, x: n.x + dx, w, icon: { ...n.icon, x: n.icon.x + dx }, lines: [{ text: label }] } : n,
+    ),
+    infos: { ...base.infos, 'high-risk': { ...base.infos['high-risk'], x: base.infos['high-risk'].x + dx } },
+  }
+}
+
+// Same graph for every character until their own designs arrive; only the character art changes, and pregnant
+// individuals are asked "Anemia or high-risk group?" (box widened to fit, same side margins as the usual label)
 export const flows = {
   children: graph,
   adults: graph,
   menstruating: graph,
-  pregnant: graph,
+  pregnant: withHighRisk(graph, 'Anemia or high-risk group?', 192),
   inflammation: graph,
 }

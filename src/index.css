@@ -158,15 +158,6 @@ body {
   @apply bg-page text-navy font-sans antialiased;
 }
 
-/* Learn more slides, big screens: footnote numbers set as in the design (small, at cap height, adding 3px under
-   their line). Design px * --s */
-.slide-fixed sup {
-  display: inline-block;
-  line-height: 0;
-  vertical-align: calc(var(--s) * -12.67px);
-  top: calc(var(--s) * -19.6px);
-}
-
 /* Opening a character: the footer decoration slides away with the other cards. The graph page is long, so its
    footer is far below the screen: without this the footer would vanish at the switch */
 [data-footer] {

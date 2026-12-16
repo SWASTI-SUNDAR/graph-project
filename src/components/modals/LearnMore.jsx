@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { images } from '../../data/images'
-import { slides } from '../../data/learnMore'
 import { isDesktop } from '../flow/geometry'
+import { pages } from './learnMorePages'
+import { SlideContext, TEXT } from './learnMorePages/kit'
 
 const CLOSE_MS = 220
 const ARROWS = { on: '/images/icons/enable_arrow_icon.png', off: '/images/icons/disable_arrow_icon.png' }
@@ -12,12 +13,15 @@ const LADY = '/images/characters/old_lady.svg'
 export const preloadLearnMore = () => {
   new Image().src = LADY
 }
-const TEXT = '#15396c'
 
 // Measured from the client's design, in its px. The stage runs from the left arrow to the right arrow, and from the
 // top of the screen's roller to the bottom of its stand.
 const STAGE = { w: 1476, h: 768 }
-const ARROW = { size: 58, y: 345, prev: 0, next: 1418 }
+// The board sits a little higher than in the design (BOARD_Y) and its white screen is a little shorter (SCREEN_H,
+// design 583); the arrows stay centred on the screen
+const BOARD_Y = -30
+const SCREEN_H = 533
+const ARROW = { size: 58, y: 345 + BOARD_Y - (583 - SCREEN_H) / 2, prev: 0, next: 1418 }
 const PROJECTOR_X = 131
 // The presenter's image box (the figure itself, inside the image's margins, runs x 1169-1398, y 52-754)
 const LADY_BOX = { x: 1153, y: -27.6, h: 858.8 }
@@ -28,63 +32,77 @@ const measure = () => {
   const w = window.innerWidth
   const h = window.innerHeight
   return isDesktop()
-    ? { desktop: true, s: Math.min((w - 96) / STAGE.w, (h - 80) / STAGE.h) }
+    ? { desktop: true, s: Math.min((w - 96) / STAGE.w, (h - 80) / (STAGE.h - BOARD_Y)) }
     : { desktop: false, s: Math.min((w - 32) / 1050, 0.6) }
 }
 
-// Projection screen (design px * s): roller with dark end caps at the top, dark frame round the white screen, bar
-// with end caps at the bottom, stand with a ring. `fixed`: the design's screen height (big screens); otherwise the
-// screen grows with its text.
+// Projection screen (design px * s, measured from the design): roller at the top, dark frame round the white screen,
+// bar at the bottom, stand with a ring. The roller and the bar end in dark caps, flat where they meet the bar and
+// rounded on the outside; a dark grey piece with rounded outer corners sits behind each end of the frame, on the
+// roller / bar's band (which runs on behind the frame). `fixed`: the design's screen height (big screens); otherwise
+// the screen grows with its text.
 function Projector({ s, fixed, children }) {
   const d = (n) => n * s
-  const dark = '#231f20'
+  const capColour = '#252120'
   const frame = '#2d2d2d'
   const lip = '#8e8e8e'
-  const cap = (left, top, w, h, r) => (
-    <span className="absolute z-10" style={{ left: d(left), top: d(top), width: d(w), height: d(h), borderRadius: d(r), background: dark }} />
+  // Dark end cap: flat inner side, outer corners rounded rx x ry
+  const cap = (side, left, top, w, h, rx, ry) => (
+    <span
+      className="absolute z-10"
+      style={{
+        left: d(left),
+        top: d(top),
+        width: d(w),
+        height: d(h),
+        background: capColour,
+        borderRadius:
+          side === 'left'
+            ? `${d(rx)}px 0 0 ${d(rx)}px / ${d(ry)}px 0 0 ${d(ry)}px`
+            : `0 ${d(rx)}px ${d(rx)}px 0 / 0 ${d(ry)}px ${d(ry)}px 0`,
+      }}
+    />
+  )
+  const box = (left, top, w, h, background, extra = {}) => (
+    <span className="absolute" style={{ left: d(left), top: d(top), width: d(w), height: d(h), background, ...extra }} />
   )
   return (
     <div className="relative isolate" style={{ width: d(1050) }}>
-      {/* Roller */}
+      {/* Roller: light band, grey band (on down behind the frame), dark grey piece behind the frame's top corners */}
       <div className="relative" style={{ height: d(49) }}>
-        <span className="absolute" style={{ left: d(21), top: d(2), width: d(1008), height: d(20), background: '#f4f4f4' }} />
-        <span className="absolute" style={{ left: d(21), top: d(22), width: d(1008), height: d(27), background: '#cccccc' }} />
-        <span
-          className="absolute -z-10"
-          style={{ left: d(23.6), top: d(49), width: d(1001.4), height: d(12), borderRadius: `0 0 ${d(9)}px ${d(9)}px`, background: lip }}
-        />
-        {cap(0, 0, 21, 62, 8)}
-        {cap(1029, 0, 21, 62, 8)}
+        {box(21, 2, 1008, 20, '#f4f4f4')}
+        {box(21, 22, 1008, 39, '#cccccc', { zIndex: -2 })}
+        {box(24, 49, 999, 12, lip, { zIndex: -1, borderRadius: `${d(8)}px ${d(8)}px 0 0` })}
+        {cap('left', 0, 0.5, 21, 61.5, 11, 13)}
+        {cap('right', 1029, 0.5, 21, 61.5, 11, 13)}
       </div>
 
       {/* Frame (top and sides) round the white screen */}
       <div
         // Text longer than the screen scrolls inside it
-        className="relative overflow-y-auto overflow-x-hidden overscroll-contain bg-white"
+        className="relative overflow-y-auto overflow-x-hidden overscroll-contain bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{
           marginLeft: d(30),
           width: d(988),
-          height: fixed ? d(597) : undefined,
+          height: fixed ? d(13.5 + SCREEN_H) : undefined,
           borderStyle: 'solid',
           borderColor: frame,
-          borderWidth: `${d(14)}px ${d(23)}px 0`,
+          borderWidth: `${d(13.5)}px ${d(23)}px 0`,
         }}
       >
         {children}
       </div>
 
-      {/* Bottom bar, stand */}
-      <div className="relative" style={{ height: d(17 + 104.5) }}>
-        <span
-          className="absolute -z-10"
-          style={{ left: d(23), top: d(-10), width: d(1002), height: d(10), borderRadius: `${d(9)}px ${d(9)}px 0 0`, background: lip }}
-        />
-        <span className="absolute" style={{ left: d(21), top: 0, width: d(1008), height: d(9), background: '#d6d4d4' }} />
-        <span className="absolute" style={{ left: d(21), top: d(9), width: d(1008), height: d(8), background: '#acacac' }} />
-        {cap(7, -11, 14, 28, 6)}
-        {cap(1029, -11, 13, 28, 6)}
-        <span className="absolute" style={{ left: d(529.5), top: d(17), width: d(7), height: d(73), background: frame }} />
-        <svg className="absolute" style={{ left: d(515), top: d(85.5), width: d(36), height: d(36) }} viewBox="0 0 36 36" aria-hidden="true">
+      {/* Bottom bar: light band (from behind the frame), dark band, dark grey piece behind the frame's bottom
+          corners; then the stand */}
+      <div className="relative" style={{ height: d(121) }}>
+        {box(21, -10.5, 1008, 19.5, '#d8d6d6', { zIndex: -2 })}
+        {box(24, -10.5, 999, 10.5, lip, { zIndex: -1, borderRadius: `0 0 ${d(8)}px ${d(8)}px` })}
+        {box(21, 9, 1008, 7.5, '#adadad')}
+        {cap('left', 7, -11.5, 14, 28, 11, 8)}
+        {cap('right', 1029, -11.5, 14, 28, 11, 8)}
+        {box(529.5, 16, 6.5, 70, frame)}
+        <svg className="absolute" style={{ left: d(514.5), top: d(85), width: d(36), height: d(36) }} viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="13.5" fill="#dddddd" stroke={frame} strokeWidth="9" />
         </svg>
       </div>
@@ -92,32 +110,16 @@ function Projector({ s, fixed, children }) {
   )
 }
 
-// Slide text: the design's sizes on big screens (design px * s), readable fixed sizes on phones / tablets.
-// dir: which way the last change went, so the new slide comes in from that side.
-function Slide({ slide, s, fixed, dir }) {
-  const d = (n) => n * s
+// The current page (see learnMorePages/): the design's sizes on big screens (design px * s), a readable layout on phones /
+// tablets. dir: which way the last change went, so the new page comes in from that side.
+function Slide({ Page, s, fixed, dir }) {
   const enter = dir === 'next' ? 'motion-safe:animate-slide-next' : dir === 'prev' ? 'motion-safe:animate-slide-prev' : ''
   return (
-    <div
-      className={`[&_p+p]:mt-[var(--gap)] [&_sup]:text-[0.6em] ${fixed ? 'slide-fixed' : ''} ${enter}`}
-      style={{
-        color: TEXT,
-        '--gap': fixed ? `${d(28)}px` : '0.9em',
-        '--s': s,
-        ...(fixed
-          ? { paddingTop: d(35.35), fontSize: d(24), lineHeight: `${d(28)}px` }
-          : { padding: '18px 0 22px', fontSize: 15, lineHeight: 1.4 }),
-      }}
-    >
-      {/* Title centred on the whole screen; the text below sits off-centre (more room on the right), as designed */}
-      <h2
-        className="text-center font-bold leading-none"
-        style={fixed ? { fontSize: d(28), marginBottom: d(64.5) } : { fontSize: 18, lineHeight: 1.25, margin: '0 16px 14px' }}
-      >
-        {slide.title}
-      </h2>
-      <div style={fixed ? { padding: `0 ${d(45)}px 0 ${d(18)}px` } : { padding: '0 16px' }}>{slide.body}</div>
-    </div>
+    <SlideContext.Provider value={{ s, fixed }}>
+      <div className={`relative ${enter}`} style={{ color: TEXT, minHeight: fixed ? s * SCREEN_H : undefined }}>
+        <Page />
+      </div>
+    </SlideContext.Provider>
   )
 }
 
@@ -136,7 +138,7 @@ function Arrow({ dir, enabled, onClick, size }) {
   )
 }
 
-// "Learn more" popup: the client's slide design (projection screen, presenter, arrows), a carousel of `slides`.
+// "Learn more" popup: the client's slide design (projection screen, presenter, arrows), a carousel of `pages`.
 // Arrows (or the keyboard's left / right keys, or a swipe on the screen) move between slides; an arrow is greyed out
 // when there's no slide that way. Closes with the close button or Escape.
 export default function LearnMore({ onClose }) {
@@ -149,10 +151,10 @@ export default function LearnMore({ onClose }) {
   const touchX = useRef(null)
 
   const hasPrev = index > 0
-  const hasNext = index < slides.length - 1
+  const hasNext = index < pages.length - 1
   const go = (step) => {
     const to = index + step
-    if (to < 0 || to >= slides.length) return
+    if (to < 0 || to >= pages.length) return
     setDir(step > 0 ? 'next' : 'prev')
     setIndex(to)
   }
@@ -179,13 +181,20 @@ export default function LearnMore({ onClose }) {
       if (e.key === 'ArrowRight') keys.current.go(1)
     }
     document.addEventListener('keydown', onKey)
-    // Lock page scroll while open
+    // Lock page scroll while open, and hide the page's scrollbar and the space kept for it (big screens always show
+    // it, see index.css). The page behind is covered, so it re-flowing to the full width doesn't show.
+    const root = document.documentElement
     const prevOverflow = document.body.style.overflow
+    const prevRoot = { overflow: root.style.overflow, gutter: root.style.scrollbarGutter }
     document.body.style.overflow = 'hidden'
+    root.style.overflow = 'hidden'
+    root.style.scrollbarGutter = 'auto'
     closeBtn.current?.focus()
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = prevOverflow
+      root.style.overflow = prevRoot.overflow
+      root.style.scrollbarGutter = prevRoot.gutter
       clearTimeout(timer.current)
     }
   }, [])
@@ -201,7 +210,7 @@ export default function LearnMore({ onClose }) {
     },
   }
 
-  const slide = <Slide key={index} slide={slides[index]} s={s} fixed={desktop} dir={dir} />
+  const slide = <Slide key={index} Page={pages[index]} s={s} fixed={desktop} dir={dir} />
   const d = (n) => n * s
 
   return createPortal(
@@ -209,7 +218,7 @@ export default function LearnMore({ onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label="Learn more"
-      className={`motion-safe:animate-fade-in fixed inset-0 z-50 overflow-y-auto bg-page transition-opacity duration-200 ${closing ? 'opacity-0' : ''}`}
+      className={`motion-safe:animate-fade-in fixed inset-0 z-50 overflow-y-auto bg-page transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden duration-200 ${closing ? 'opacity-0' : ''}`}
     >
       {desktop && <img src={images.bottomDecoration} alt="" className="pointer-events-none fixed bottom-0 left-0 w-full" />}
 
@@ -231,7 +240,7 @@ export default function LearnMore({ onClose }) {
             <div className="absolute" style={{ left: d(ARROW.prev), top: d(ARROW.y) }}>
               <Arrow dir="prev" enabled={hasPrev} onClick={() => go(-1)} size={d(ARROW.size)} />
             </div>
-            <div className="absolute" style={{ left: d(PROJECTOR_X), top: 0 }} {...swipe}>
+            <div className="absolute" style={{ left: d(PROJECTOR_X), top: d(BOARD_Y) }} {...swipe}>
               <Projector s={s} fixed>
                 {slide}
               </Projector>

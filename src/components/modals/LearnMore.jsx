@@ -86,8 +86,9 @@ function Projector({ s, fixed, children }) {
 
       {/* Frame (top and sides) round the white screen */}
       <div
-        // Text longer than the screen scrolls inside it
-        className="relative overflow-y-auto overflow-x-hidden overscroll-contain bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // Text longer than the screen would scroll inside it; otherwise (and once it reaches its end) the mouse wheel
+        // scrolls the popup, so no overscroll-contain here: that kept the wheel from ever reaching the popup
+        className="relative overflow-y-auto overflow-x-hidden bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{
           marginLeft: d(30),
           width: d(988),

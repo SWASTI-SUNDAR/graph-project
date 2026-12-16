@@ -7,6 +7,7 @@ import FlowHead from './FlowHead'
 import FlowNode from './FlowNode'
 import InfoPopover from './InfoPopover'
 import Legend from './Legend'
+import LearnMore, { preloadLearnMore } from '../modals/LearnMore'
 import { BookIcon } from './Icons'
 import { BADGE, CANVAS_H, CANVAS_W } from './geometry'
 
@@ -24,6 +25,7 @@ const startY = (d) => parseFloat(d.split(' ')[1])
 export default function Flowchart({ flow, character, scale }) {
   const { certainty, certaintyAt, nodes, edges, learnMore, legend, infos } = flow
   const [openInfo, setOpenInfo] = useState(null)
+  const [learnMoreOpen, setLearnMoreOpen] = useState(false)
 
   useEffect(() => {
     if (!openInfo) return
@@ -76,6 +78,9 @@ export default function Flowchart({ flow, character, scale }) {
         {learnMore && (
           <button
             type="button"
+            onClick={() => setLearnMoreOpen(true)}
+            onPointerEnter={preloadLearnMore}
+            onFocus={preloadLearnMore}
             className="motion-safe:animate-node-in absolute cursor-pointer text-[13.2px] font-bold leading-4 text-white transition-[filter] hover:brightness-125"
             style={{
               left: learnMore.x,
@@ -111,6 +116,7 @@ export default function Flowchart({ flow, character, scale }) {
         {openInfo && infos[openInfo] && <InfoPopover info={infos[openInfo]} onClose={() => setOpenInfo(null)} />}
       </div>
 
+      {learnMoreOpen && <LearnMore onClose={() => setLearnMoreOpen(false)} />}
       <FlowHead onChart />
       <CharacterBadge
         character={character}

@@ -40,6 +40,24 @@
   /* Connector lines drawing downwards (use with origin-top) */
   --animate-grow-down: grow-down 380ms var(--ease-soft) backwards;
 
+  /* Learn more carousel: the new slide's text slides in from the side it came from */
+  --animate-slide-next: slide-next 420ms var(--ease-glide) backwards;
+  --animate-slide-prev: slide-prev 420ms var(--ease-glide) backwards;
+
+  @keyframes slide-next {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+
+  @keyframes slide-prev {
+    from {
+      opacity: 0;
+      transform: translateX(-32px);
+    }
+  }
+
   @keyframes grow-down {
     from {
       transform: scaleY(0);
@@ -138,6 +156,15 @@
 
 body {
   @apply bg-page text-navy font-sans antialiased;
+}
+
+/* Learn more slides, big screens: footnote numbers set as in the design (small, at cap height, adding 3px under
+   their line). Design px * --s */
+.slide-fixed sup {
+  display: inline-block;
+  line-height: 0;
+  vertical-align: calc(var(--s) * -12.67px);
+  top: calc(var(--s) * -19.6px);
 }
 
 /* Opening a character: the footer decoration slides away with the other cards. The graph page is long, so its

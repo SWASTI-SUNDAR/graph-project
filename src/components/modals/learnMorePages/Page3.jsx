@@ -1,13 +1,16 @@
-import { Br, LetterList, Sup, Title, useSlide } from './kit'
+import { BODY, Br, CONTENT_START, LetterList, Sup, Title, stack, useSlide } from './kit'
 
-// Page 3: PALM causes of AUB. Left: the PALM letters (each box its own height, as designed); right: bullet points.
-// Design px below.
-const PALM = [
-  { letter: 'P', rest: 'olyp', top: 97.55, h: 65.03 },
-  { letter: 'A', rest: 'denomyosis', top: 164.39, h: 63.23 },
-  { letter: 'L', rest: 'eiomyoma', top: 229.43, h: 52.39 },
-  { letter: 'M', rest: 'alignancy/hyperplasia', top: 283.62, h: 64.13 },
-]
+// Page 3: PALM causes of AUB. Left: the PALM letters; right: bullet points. Both start where every page's content
+// starts (design px below).
+const PALM = stack(
+  [
+    { letter: 'P', rest: 'olyp' },
+    { letter: 'A', rest: 'denomyosis' },
+    { letter: 'L', rest: 'eiomyoma' },
+    { letter: 'M', rest: 'alignancy/hyperplasia' },
+  ],
+  CONTENT_START,
+)
 
 export default function Page3() {
   const { d, fixed } = useSlide()
@@ -36,7 +39,7 @@ export default function Page3() {
   ]
 
   const title = (
-    <Title capTop={37.94}>
+    <Title>
       PALM causes of AUB<Sup>1–3</Sup>
     </Title>
   )
@@ -61,7 +64,10 @@ export default function Page3() {
     <>
       {title}
       <LetterList rows={PALM} x={22.58} />
-      <ul className="absolute" style={{ left: d(374.85), top: d(93.86), fontSize: d(24), lineHeight: `${d(28.74)}px` }}>
+      <ul
+        className="absolute"
+        style={{ left: d(374.85), top: d(CONTENT_START), fontSize: d(BODY.size), lineHeight: `${d(BODY.line)}px` }}
+      >
         {bullets.map((b, i) => (
           <li key={i} className="relative whitespace-nowrap" style={{ paddingLeft: d(34.32) }}>
             <span className="absolute" style={{ left: d(-1.4) }} aria-hidden="true">

@@ -1,12 +1,25 @@
 import { createContext, useContext } from 'react'
 
 // Shared pieces for the Learn more pages (Page1, Page2, ...).
-// Big screens show a page exactly as designed: sizes and positions in design px (the white screen is 943 wide),
-// times the popup's scale `s`; use d(n). Phones / tablets (fixed = false) show a simple readable layout instead.
+// Big screens show a page in design px (the white screen is 943 wide) times the popup's scale `s`; use d(n).
+// Phones / tablets (fixed = false) show a simple readable layout instead.
 
 export const TEXT = '#15396c'
 export const ORANGE = '#e6863c'
 export const PEACH = '#f7e4d8'
+
+// One layout for every page (design px): the title's capitals at TITLE_TOP, the first line of the page's content
+// at CONTENT_TOP (its capitals), body text BODY.size on BODY.line, text BODY.left in from the screen's left edge
+export const TITLE_TOP = 38
+export const CONTENT_TOP = 96
+export const BODY = { size: 24, line: 28.8, left: 18 }
+
+// Arial: how far below the top of a line its capitals start, for a font size on a line height
+export const capOffset = (size, line) => (line - 1.117 * size) / 2 + (0.905 - 0.716) * size
+// Bottom of the title's line box (design px)
+export const TITLE_BOTTOM = TITLE_TOP - capOffset(28, 28) + 28
+// Where a block of body text starts so its first line's capitals are at CONTENT_TOP (design px)
+export const CONTENT_START = CONTENT_TOP - capOffset(BODY.size, BODY.line)
 
 export const SlideContext = createContext({ s: 1, fixed: true })
 
@@ -15,17 +28,39 @@ export function useSlide() {
   return { s, fixed, d: (n) => n * s }
 }
 
-// Page title, centred on the whole screen: 28 design px bold, its capitals' top `capTop` design px below the top
-// of the screen (line-height 1: Arial's capitals start 0.1305em below the line's top)
-export function Title({ children, capTop = 39 }) {
+// Page title, centred on the whole screen: 28 design px bold, its capitals at TITLE_TOP
+export function Title({ children }) {
   const { d, fixed } = useSlide()
   return (
     <h2
       className="text-center font-bold leading-none"
-      style={fixed ? { fontSize: d(28), paddingTop: d(capTop - 0.1305 * 28) } : { fontSize: 18, lineHeight: 1.25, padding: '18px 16px 0' }}
+      style={fixed ? { fontSize: d(28), paddingTop: d(TITLE_TOP - capOffset(28, 28)) } : { fontSize: 18, lineHeight: 1.25, padding: '18px 16px 0' }}
     >
       {children}
     </h2>
+  )
+}
+
+// Body text under the title (big screens: its first line's capitals at CONTENT_TOP). `right`: design px kept free on
+// the right. Paragraphs are one line apart.
+export function Body({ children, right = 0, className = '' }) {
+  const { d, fixed } = useSlide()
+  return (
+    <div
+      className={`[&_p+p]:mt-[var(--gap)] ${className}`}
+      style={
+        fixed
+          ? {
+              '--gap': `${d(BODY.line)}px`,
+              margin: `${d(CONTENT_START - TITLE_BOTTOM)}px ${d(right)}px 0 ${d(BODY.left)}px`,
+              fontSize: d(BODY.size),
+              lineHeight: `${d(BODY.line)}px`,
+            }
+          : { '--gap': '0.9em', padding: '14px 16px 0', fontSize: 15, lineHeight: 1.4 }
+      }
+    >
+      {children}
+    </div>
   )
 }
 
@@ -43,39 +78,48 @@ export function Sup({ children, style }) {
   )
 }
 
-// Rows of `n` boxes `h` high, `gap` apart, the first at `top` (design px)
-export const stack = (items, top, h, gap) => items.map((item, i) => ({ ...item, top: top + i * (h + gap), h }))
+// Letter rows (PALM, COEIN), the same on every page: boxes ROW.h high, ROW.gap apart (design px)
+export const ROW = { h: 46, gap: 3 }
+// The rows of a letter list, the first box's top at `top` (design px)
+export const stack = (items, top) => items.map((item, i) => ({ ...item, top: top + i * (ROW.h + ROW.gap), h: ROW.h }))
 
-// Letter list (PALM, COEIN): each letter, orange and bold, in a peach box, the rest of the word beside it.
-// Big screens: rows = [{ letter, rest, top, h }] in design px, boxes `x` from the screen's left; the letter's capitals
-// `capTop` below the box's top, the word centred on the box. Phones: a plain list.
-export function LetterList({ rows, x = 0, capTop = 11.74 }) {
+// Letter list (PALM, COEIN): each letter, orange and bold, in a peach box, the rest of the word beside it on the
+// same baseline (so it reads as one word), the pair centred on the box.
+// Big screens: rows from stack(), boxes `x` design px from the screen's left. Phones: a plain list.
+export function LetterList({ rows, x = 0 }) {
   const { d, fixed } = useSlide()
+  const size = fixed
+    ? { box: d(46.97), letter: d(34), word: d(27.3), space: d(13.55) }
+    : { box: 36, h: 40, letter: 22, word: 17, space: 12 }
+
+  const pair = ({ letter, rest }) => (
+    <>
+      <span className="absolute left-0 top-0 h-full" style={{ width: size.box, background: PEACH }} aria-hidden="true" />
+      <span className="relative flex items-baseline leading-none">
+        <span className="text-center font-bold" style={{ width: size.box, fontSize: size.letter, color: ORANGE }}>
+          {letter}
+        </span>
+        <span className="whitespace-nowrap" style={{ marginLeft: size.space, fontSize: size.word }}>
+          {rest}
+        </span>
+      </span>
+    </>
+  )
+
   if (!fixed) {
     return (
       <div className="flex flex-col gap-[3px]">
-        {rows.map(({ letter, rest }) => (
-          <div key={letter} className="flex items-center gap-3">
-            <span className="grid h-10 w-9 shrink-0 place-items-center text-[22px] font-bold" style={{ background: PEACH, color: ORANGE }}>
-              {letter}
-            </span>
-            <span className="text-[17px]">{rest}</span>
+        {rows.map((row) => (
+          <div key={row.letter} className="relative flex items-center" style={{ height: size.h }}>
+            {pair(row)}
           </div>
         ))}
       </div>
     )
   }
-  return rows.map(({ letter, rest, top, h }) => (
-    <div key={letter} className="absolute flex items-center" style={{ left: d(x), top: d(top), height: d(h) }}>
-      <span
-        className="absolute left-0 top-0 h-full text-center font-bold leading-none"
-        style={{ width: d(46.97), paddingTop: d(capTop - 0.1305 * 34), fontSize: d(34), background: PEACH, color: ORANGE }}
-      >
-        {letter}
-      </span>
-      <span className="whitespace-nowrap leading-none" style={{ marginLeft: d(60.52), fontSize: d(27.3) }}>
-        {rest}
-      </span>
+  return rows.map((row) => (
+    <div key={row.letter} className="absolute flex items-center" style={{ left: d(x), top: d(row.top), height: d(row.h) }}>
+      {pair(row)}
     </div>
   ))
 }

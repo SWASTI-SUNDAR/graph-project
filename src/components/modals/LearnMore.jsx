@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { images } from '../../data/images'
 import { isDesktop } from '../flow/geometry'
 import { pages } from './learnMorePages'
+import Abbreviations from './learnMorePages/Abbreviations'
 import { SlideContext, TEXT } from './learnMorePages/kit'
 
 const CLOSE_MS = 220
@@ -23,6 +24,12 @@ const BOARD_Y = -30
 const SCREEN_H = 533
 const ARROW = { size: 58, y: 345 + BOARD_Y - (583 - SCREEN_H) / 2, prev: 0, next: 1418 }
 const PROJECTOR_X = 131
+// Abbreviations: their rule starts just under the presenter's feet
+const ABBR_TOP = STAGE.h - 8
+// Page dots, on a white pill: centred under the board's stand (its ring's centre is 532.5 into the board), half way
+// between the ring's bottom and the abbreviations
+const RING_BOTTOM = BOARD_Y + 49 + 13.5 + SCREEN_H + 121
+const DOTS = { x: PROJECTOR_X + 532.5, y: (RING_BOTTOM + ABBR_TOP) / 2, size: 17, gap: 13, pad: [10, 16] }
 // The presenter's image box (the figure itself, inside the image's margins, runs x 1169-1398, y 52-754)
 const LADY_BOX = { x: 1153, y: -27.6, h: 858.8 }
 
@@ -138,9 +145,31 @@ function Arrow({ dir, enabled, onClick, size }) {
   )
 }
 
+// Page dots on a rounded white pill: one per page, the current one orange, the others pale orange; click one to go
+// to that page. pad: [vertical, horizontal] padding of the pill
+function Dots({ count, index, onSelect, size, gap, pad }) {
+  return (
+    <div className="flex items-center rounded-full bg-white shadow-sm" style={{ gap, padding: `${pad[0]}px ${pad[1]}px` }}>
+      {Array.from({ length: count }, (_, i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => onSelect(i)}
+          aria-label={`Page ${i + 1}`}
+          aria-current={i === index ? 'step' : undefined}
+          className={`block shrink-0 rounded-full transition-colors ${i === index ? 'cursor-default bg-brand-orange' : 'cursor-pointer bg-brand-orange/30 hover:bg-brand-orange/60'}`}
+          style={{ width: size, height: size }}
+        />
+      ))}
+    </div>
+  )
+}
+
 // "Learn more" popup: the client's slide design (projection screen, presenter, arrows), a carousel of `pages`.
 // Arrows (or the keyboard's left / right keys, or a swipe on the screen) move between slides; an arrow is greyed out
-// when there's no slide that way. Closes with the close button or Escape.
+// when there's no slide that way; the dots under the board go straight to a page. Below: the abbreviations, then the
+// site's footer decoration at the very end. The popup scrolls when that's taller than the screen.
+// Closes with the close button or Escape.
 export default function LearnMore({ onClose }) {
   const [{ desktop, s }, setLayout] = useState(measure)
   const [index, setIndex] = useState(0)
@@ -156,6 +185,11 @@ export default function LearnMore({ onClose }) {
     const to = index + step
     if (to < 0 || to >= pages.length) return
     setDir(step > 0 ? 'next' : 'prev')
+    setIndex(to)
+  }
+  const goTo = (to) => {
+    if (to === index) return
+    setDir(to > index ? 'next' : 'prev')
     setIndex(to)
   }
   const close = () => {
@@ -218,10 +252,8 @@ export default function LearnMore({ onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label="Learn more"
-      className={`motion-safe:animate-fade-in fixed inset-0 z-50 overflow-y-auto bg-page transition-opacity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden duration-200 ${closing ? 'opacity-0' : ''}`}
+      className={`motion-safe:animate-fade-in fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-page transition-opacity duration-200 ${closing ? 'opacity-0' : ''}`}
     >
-      {desktop && <img src={images.bottomDecoration} alt="" className="pointer-events-none fixed bottom-0 left-0 w-full" />}
-
       <button
         ref={closeBtn}
         type="button"
@@ -234,39 +266,72 @@ export default function LearnMore({ onClose }) {
         </svg>
       </button>
 
-      {desktop ? (
-        <div className="relative flex min-h-full items-center justify-center">
-          <div className="relative" style={{ width: d(STAGE.w), height: d(STAGE.h) }}>
-            <div className="absolute" style={{ left: d(ARROW.prev), top: d(ARROW.y) }}>
-              <Arrow dir="prev" enabled={hasPrev} onClick={() => go(-1)} size={d(ARROW.size)} />
+      <div className="flex min-h-full flex-col">
+        {desktop ? (
+          <>
+            {/* The board's top 40px from the top of the screen */}
+            <div className="flex justify-center" style={{ paddingTop: 40 + d(-BOARD_Y) }}>
+              <div className="relative" style={{ width: d(STAGE.w), height: d(STAGE.h) }}>
+                <div className="absolute" style={{ left: d(ARROW.prev), top: d(ARROW.y) }}>
+                  <Arrow dir="prev" enabled={hasPrev} onClick={() => go(-1)} size={d(ARROW.size)} />
+                </div>
+                <div className="absolute" style={{ left: d(PROJECTOR_X), top: d(BOARD_Y) }} {...swipe}>
+                  <Projector s={s} fixed>
+                    {slide}
+                  </Projector>
+                </div>
+                <img
+                  src={LADY}
+                  alt=""
+                  className="absolute"
+                  style={{ left: d(LADY_BOX.x), top: d(LADY_BOX.y), height: d(LADY_BOX.h) }}
+                />
+                <div className="absolute" style={{ left: d(ARROW.next), top: d(ARROW.y) }}>
+                  <Arrow dir="next" enabled={hasNext} onClick={() => go(1)} size={d(ARROW.size)} />
+                </div>
+                <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: d(DOTS.x), top: d(DOTS.y) }}>
+                  <Dots
+                    count={pages.length}
+                    index={index}
+                    onSelect={goTo}
+                    size={d(DOTS.size)}
+                    gap={d(DOTS.gap)}
+                    pad={DOTS.pad.map(d)}
+                  />
+                </div>
+              </div>
             </div>
-            <div className="absolute" style={{ left: d(PROJECTOR_X), top: d(BOARD_Y) }} {...swipe}>
-              <Projector s={s} fixed>
-                {slide}
-              </Projector>
+            {/* Abbreviations: as wide as the board, just under the presenter's feet */}
+            <div
+              className="mx-auto"
+              style={{ width: d(STAGE.w), margin: `${d(ABBR_TOP - STAGE.h)}px auto 0`, padding: `0 0 ${d(48)}px ${d(PROJECTOR_X)}px` }}
+            >
+              <Abbreviations style={{ width: d(1050) }} sizes={{ text: d(17), heading: d(20), gap: d(14) }} />
             </div>
-            <img
-              src={LADY}
-              alt=""
-              className="absolute"
-              style={{ left: d(LADY_BOX.x), top: d(LADY_BOX.y), height: d(LADY_BOX.h) }}
+          </>
+        ) : (
+          <>
+            <div className="flex flex-col items-center px-4 pt-20">
+              <div {...swipe}>
+                <Projector s={s}>{slide}</Projector>
+              </div>
+              <div className="mt-5 flex items-center gap-5">
+                <Arrow dir="prev" enabled={hasPrev} onClick={() => go(-1)} size={44} />
+                <Dots count={pages.length} index={index} onSelect={goTo} size={12} gap={10} pad={[8, 13]} />
+                <Arrow dir="next" enabled={hasNext} onClick={() => go(1)} size={44} />
+              </div>
+            </div>
+            <Abbreviations
+              className="mx-auto w-full px-4 pb-8 pt-5"
+              style={{ maxWidth: 1050 * s + 32 }}
+              sizes={{ text: 13, heading: 15, gap: 10 }}
             />
-            <div className="absolute" style={{ left: d(ARROW.next), top: d(ARROW.y) }}>
-              <Arrow dir="next" enabled={hasNext} onClick={() => go(1)} size={d(ARROW.size)} />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center px-4 pb-10 pt-20">
-          <div {...swipe}>
-            <Projector s={s}>{slide}</Projector>
-          </div>
-          <div className="mt-5 flex gap-6">
-            <Arrow dir="prev" enabled={hasPrev} onClick={() => go(-1)} size={48} />
-            <Arrow dir="next" enabled={hasNext} onClick={() => go(1)} size={48} />
-          </div>
-        </div>
-      )}
+          </>
+        )}
+
+        {/* The site's footer decoration, at the end of the popup */}
+        <img src={images.bottomDecoration} alt="" className="pointer-events-none mt-auto block w-full" />
+      </div>
     </div>,
     document.body,
   )

@@ -78,6 +78,52 @@ export function Sup({ children, style }) {
   )
 }
 
+// Bullet points beside a letter list (pages 3, 4). Big screens: from `x` design px, the first line's capitals at
+// CONTENT_TOP, lines broken as designed (<Br />). Phones: a plain list under the letters.
+export function Bullets({ items, x = 374.85 }) {
+  const { d, fixed } = useSlide()
+  if (!fixed) {
+    return (
+      <ul className="mt-4 list-disc space-y-1.5 pl-5">
+        {items.map((item, i) => (
+          <li key={i}>{item}</li>
+        ))}
+      </ul>
+    )
+  }
+  return (
+    <ul className="absolute" style={{ left: d(x), top: d(CONTENT_START), fontSize: d(BODY.size), lineHeight: `${d(BODY.line)}px` }}>
+      {items.map((item, i) => (
+        <li key={i} className="relative whitespace-nowrap" style={{ paddingLeft: d(34.32) }}>
+          <span className="absolute" style={{ left: d(-1.4) }} aria-hidden="true">
+            •
+          </span>
+          {item}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// Letter list on the left with bullet points beside it (pages 3, 4); phones: letters, then the bullets
+export function LettersAndBullets({ rows, bullets }) {
+  const { fixed } = useSlide()
+  if (!fixed) {
+    return (
+      <div style={{ padding: '14px 16px 22px', fontSize: 15, lineHeight: 1.4 }}>
+        <LetterList rows={rows} />
+        <Bullets items={bullets} />
+      </div>
+    )
+  }
+  return (
+    <>
+      <LetterList rows={rows} x={22.58} />
+      <Bullets items={bullets} />
+    </>
+  )
+}
+
 // Letter rows (PALM, COEIN), the same on every page: boxes ROW.h high, ROW.gap apart (design px)
 export const ROW = { h: 46, gap: 3 }
 // The rows of a letter list, the first box's top at `top` (design px)

@@ -4,6 +4,7 @@ import { images } from '../../data/images'
 import { isDesktop } from '../flow/geometry'
 import { pages } from './learnMorePages'
 import Abbreviations from './learnMorePages/Abbreviations'
+import References from './learnMorePages/References'
 import { SlideContext, TEXT } from './learnMorePages/kit'
 
 const CLOSE_MS = 220
@@ -302,12 +303,13 @@ export default function LearnMore({ onClose }) {
                 </div>
               </div>
             </div>
-            {/* Abbreviations: as wide as the board, just under the presenter's feet */}
+            {/* Abbreviations, then references: as wide as the board, just under the presenter's feet */}
             <div
               className="mx-auto"
               style={{ width: d(STAGE.w), margin: `${d(ABBR_TOP - STAGE.h)}px auto 0`, padding: `0 0 ${d(48)}px ${d(PROJECTOR_X)}px` }}
             >
               <Abbreviations style={{ width: d(1050) }} sizes={{ text: d(17), heading: d(20), gap: d(14) }} />
+              <References style={{ width: d(1050) }} sizes={{ text: d(17), heading: d(20), gap: d(14) }} />
             </div>
           </>
         ) : (
@@ -322,11 +324,10 @@ export default function LearnMore({ onClose }) {
                 <Arrow dir="next" enabled={hasNext} onClick={() => go(1)} size={44} />
               </div>
             </div>
-            <Abbreviations
-              className="mx-auto w-full px-4 pb-8 pt-5"
-              style={{ maxWidth: 1050 * s + 32 }}
-              sizes={{ text: 13, heading: 15, gap: 10 }}
-            />
+            <div className="mx-auto w-full px-4 pb-8 pt-5" style={{ maxWidth: 1050 * s + 32 }}>
+              <Abbreviations sizes={{ text: 13, heading: 15, gap: 10 }} />
+              <References sizes={{ text: 13, heading: 15, gap: 10 }} />
+            </div>
           </>
         )}
 

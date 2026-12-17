@@ -17,28 +17,33 @@ const ITEMS = [
   [8, 'Skeith L, Bates SM. Hematology Am Soc Hematol Educ Program. 2024;2024(1):644–651'],
 ]
 
+// A rule (like the abbreviations'), the heading, then the list; the link in orange.
 // sizes: { text, heading, gap } in px, as for the abbreviations
 export default function References({ className = '', style, sizes }) {
   return (
-    <section className={className} style={{ color: TEXT, ...style }}>
-      <h3 className="font-bold" style={{ fontSize: sizes.heading, marginTop: sizes.gap * 1.5, marginBottom: sizes.gap / 2 }}>
+    <section className={className} style={{ color: TEXT, paddingTop: sizes.gap * 1.5, ...style }}>
+      <hr className="border-0" style={{ height: 1, background: `${TEXT}40` }} />
+      <h3 className="font-bold" style={{ fontSize: sizes.heading, marginTop: sizes.gap, marginBottom: sizes.gap / 2 }}>
         References
       </h3>
       <p style={{ fontSize: sizes.text, lineHeight: 1.55 }}>
         {ITEMS.map(([n, citation, link], i) => (
           <span key={n}>
             <strong className="font-bold">{n}.</strong>{' '}
-            <span className="opacity-80">
-              {citation}
-              {link && (
-                <>
-                  {' '}
-                  <a href={link} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2 hover:opacity-70">
-                    {link}
-                  </a>
-                </>
-              )}
-            </span>
+            <span className="opacity-80">{citation}</span>
+            {link && (
+              <>
+                {' '}
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="break-all text-brand-orange underline underline-offset-2 hover:brightness-90"
+                >
+                  {link}
+                </a>
+              </>
+            )}
             {i < ITEMS.length - 1 ? '; ' : '.'}
           </span>
         ))}

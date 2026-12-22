@@ -17,7 +17,7 @@ const ITEMS = [
   ['VTE', 'venous thromboembolism'],
 ]
 
-// A rule, the heading, then the list ("AUB-abnormal uterine bleeding; ..."): each abbreviation bold, what it stands
+// A rule, the heading, then the list ("AUB , abnormal uterine bleeding; ..."): each abbreviation bold, what it stands
 // for lighter.
 // sizes: { text, heading, gap } in px (the popup scales them on big screens)
 export default function Abbreviations({ className = '', style, sizes }) {
@@ -30,7 +30,9 @@ export default function Abbreviations({ className = '', style, sizes }) {
       <p style={{ fontSize: sizes.text, lineHeight: 1.55 }}>
         {ITEMS.map(([short, long], i) => (
           <span key={short}>
-            <strong className="font-bold">{short}</strong>-<span className="opacity-80">{long}</span>
+            <strong className="font-bold">{short}</strong>
+            {' , '}
+            <span className="opacity-80">{long}</span>
             {i < ITEMS.length - 1 ? '; ' : '.'}
           </span>
         ))}

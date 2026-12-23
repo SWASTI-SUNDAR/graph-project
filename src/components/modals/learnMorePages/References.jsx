@@ -22,6 +22,8 @@ const ITEMS = [
 // stays with its first words, and its last words stay together, so a short start or end moves to join the rest.
 // Splits text into [first words, middle, last words], each end at least `min` characters (whole words).
 const MIN = 18
+// References that always start on a new line
+const NEW_LINE = new Set([5])
 function splitEnds(text) {
   const words = text.split(' ')
   let h = 0
@@ -53,6 +55,7 @@ export default function References({ className = '', style, sizes }) {
           const [head, middle, tail] = splitEnds(citation)
           return (
             <span key={n}>
+              {i > 0 && NEW_LINE.has(n) && <br />}
               <span className="whitespace-nowrap">
                 <strong className="font-bold">{n}.</strong> <span className="opacity-80">{head}</span>
               </span>

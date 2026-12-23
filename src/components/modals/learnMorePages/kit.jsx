@@ -34,7 +34,11 @@ export function Title({ children }) {
   return (
     <h2
       className="text-center font-bold leading-none"
-      style={fixed ? { fontSize: d(28), paddingTop: d(TITLE_TOP - capOffset(28, 28)) } : { fontSize: 18, lineHeight: 1.25, padding: '18px 16px 0' }}
+      style={
+        fixed
+          ? { fontSize: d(28), paddingTop: d(TITLE_TOP - capOffset(28, 28)) }
+          : { fontSize: 18, lineHeight: 1.25, padding: '18px 16px 0' }
+      }
     >
       {children}
     </h2>
@@ -42,19 +46,22 @@ export function Title({ children }) {
 }
 
 // Body text under the title (big screens: its first line's capitals at CONTENT_TOP). `right`: design px kept free on
-// the right. Paragraphs are one line apart.
-export function Body({ children, right = 0, className = '' }) {
+// the right. Paragraphs (and a paragraph after a List) are one line apart, or `gap` design px. `scale`: text (and
+// gap) this much smaller, for a page with more on it than fits the screen (its first line stays at CONTENT_TOP).
+export function Body({ children, right = 0, gap = BODY.line, scale = 1, className = '' }) {
   const { d, fixed } = useSlide()
+  const size = BODY.size * scale
+  const line = BODY.line * scale
   return (
     <div
-      className={`[&_p+p]:mt-[var(--gap)] ${className}`}
+      className={`[&_p+p]:mt-(--gap) [&_ul+p]:mt-(--gap) ${className}`}
       style={
         fixed
           ? {
-              '--gap': `${d(BODY.line)}px`,
-              margin: `${d(CONTENT_START - TITLE_BOTTOM)}px ${d(right)}px 0 ${d(BODY.left)}px`,
-              fontSize: d(BODY.size),
-              lineHeight: `${d(BODY.line)}px`,
+              '--gap': `${d(gap * scale)}px`,
+              margin: `${d(CONTENT_TOP - capOffset(size, line) - TITLE_BOTTOM)}px ${d(right)}px 0 ${d(BODY.left)}px`,
+              fontSize: d(size),
+              lineHeight: `${d(line)}px`,
             }
           : { '--gap': '0.9em', padding: '14px 16px 0', fontSize: 15, lineHeight: 1.4 }
       }
@@ -92,7 +99,10 @@ export function Bullets({ items, x = 374.85 }) {
     )
   }
   return (
-    <ul className="absolute" style={{ left: d(x), top: d(CONTENT_START), fontSize: d(BODY.size), lineHeight: `${d(BODY.line)}px` }}>
+    <ul
+      className="absolute"
+      style={{ left: d(x), top: d(CONTENT_START), fontSize: d(BODY.size), lineHeight: `${d(BODY.line)}px` }}
+    >
       {items.map((item, i) => (
         <li key={i} className="relative whitespace-nowrap" style={{ paddingLeft: d(34.32) }}>
           <span className="absolute" style={{ left: d(-1.4) }} aria-hidden="true">
@@ -101,6 +111,83 @@ export function Bullets({ items, x = 374.85 }) {
           {item}
         </li>
       ))}
+    </ul>
+  )
+}
+
+// Bullet points inside Body text, straight under a paragraph, on the body's lines (pages 6 on). Lines broken as
+// designed (<Br />); a wrapped line lines up with its text. An item is its text, or [text, [sub items]] for "o"
+// points under it. Big screens: the design's indents (design px): an item's text LIST.text in from the body text,
+// a sub item's LIST.sub further in; each marker LIST.dot / LIST.ring before its text.
+const LIST = { text: 73.8, sub: 57.5, dot: 35.72, ring: 34, ringSize: 8.3, ringLine: 1.3 }
+export function List({ items }) {
+  const { d, fixed } = useSlide()
+  const split = (item) => (Array.isArray(item) ? item : [item, null])
+
+  if (!fixed) {
+    return (
+      <ul className="list-disc pl-5">
+        {items.map((item, i) => {
+          const [text, sub] = split(item)
+          return (
+            <li key={i}>
+              {text}
+              {sub && (
+                <ul className="list-[circle] pl-5">
+                  {sub.map((s, j) => (
+                    <li key={j}>{s}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
+
+  // "•" (as on pages 3, 4) or a small ring sitting on the line's baseline
+  const marker = (sub) => (
+    <span
+      className="absolute"
+      style={{ left: d(sub ? LIST.sub - LIST.ring : LIST.text - LIST.dot) }}
+      aria-hidden="true"
+    >
+      {sub ? (
+        <span
+          className="inline-block rounded-full"
+          style={{
+            width: d(LIST.ringSize),
+            height: d(LIST.ringSize),
+            border: `${Math.max(1, d(LIST.ringLine))}px solid currentColor`,
+          }}
+        />
+      ) : (
+        '•'
+      )}
+    </span>
+  )
+  return (
+    <ul>
+      {items.map((item, i) => {
+        const [text, sub] = split(item)
+        return (
+          <li key={i} className="relative" style={{ paddingLeft: d(LIST.text) }}>
+            {marker(false)}
+            {text}
+            {sub && (
+              <ul>
+                {sub.map((s, j) => (
+                  <li key={j} className="relative" style={{ paddingLeft: d(LIST.sub) }}>
+                    {marker(true)}
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -140,7 +227,11 @@ export function LetterList({ rows, x = 0 }) {
 
   const pair = ({ letter, rest }) => (
     <>
-      <span className="absolute left-0 top-0 h-full" style={{ width: size.box, background: PEACH }} aria-hidden="true" />
+      <span
+        className="absolute left-0 top-0 h-full"
+        style={{ width: size.box, background: PEACH }}
+        aria-hidden="true"
+      />
       <span className="relative flex items-baseline leading-none">
         <span className="text-center font-bold" style={{ width: size.box, fontSize: size.letter, color: ORANGE }}>
           {letter}
@@ -164,7 +255,11 @@ export function LetterList({ rows, x = 0 }) {
     )
   }
   return rows.map((row) => (
-    <div key={row.letter} className="absolute flex items-center" style={{ left: d(x), top: d(row.top), height: d(row.h) }}>
+    <div
+      key={row.letter}
+      className="absolute flex items-center"
+      style={{ left: d(x), top: d(row.top), height: d(row.h) }}
+    >
       {pair(row)}
     </div>
   ))

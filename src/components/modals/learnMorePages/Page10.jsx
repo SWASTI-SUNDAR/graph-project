@@ -110,15 +110,18 @@ export default function Page10() {
                 style={{
                   ...head,
                   background: ORANGE,
-                  paddingLeft: z(8.2, 7),
-                  gap: z(7, 5),
+                  paddingLeft: z(7.4, 7),
+                  gap: z(6.2, 5),
                 }}
               >
+                {/* The design's sign is 42.5 x 35.7: the image (52 x 44) has a clear 1 px edge round it, so it is drawn
+                    a little bigger, and its padding and gap are that edge less */}
                 <img
                   src="/images/icons/!icon.png"
                   alt=""
                   aria-hidden="true"
-                  style={{ width: z(35.7, 20) }}
+                  className="shrink-0"
+                  style={{ width: z(44.2, 25) }}
                 />
                 Increased VTE risk
               </h4>

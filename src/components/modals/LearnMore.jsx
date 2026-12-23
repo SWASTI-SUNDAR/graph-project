@@ -6,6 +6,7 @@ import { pages } from './learnMorePages'
 import Abbreviations from './learnMorePages/Abbreviations'
 import References from './learnMorePages/References'
 import { SlideContext, TEXT } from './learnMorePages/kit'
+import { keepLastWordsTogether } from './learnMorePages/keepWords'
 
 const CLOSE_MS = 220
 const ARROWS = { on: '/images/icons/enable_arrow_icon.png', off: '/images/icons/disable_arrow_icon.png' }
@@ -177,6 +178,7 @@ export default function LearnMore({ onClose }) {
   const [index, setIndex] = useState(0)
   const [dir, setDir] = useState(null)
   const [closing, setClosing] = useState(false)
+  const dialog = useRef(null)
   const closeBtn = useRef(null)
   const timer = useRef(null)
   const touchX = useRef(null)
@@ -235,6 +237,10 @@ export default function LearnMore({ onClose }) {
     }
   }, [])
 
+  // No word alone on a line anywhere in the popup (the page, the abbreviations, the references): again for each page,
+  // and when the layout changes (phones show the text without the design's line breaks)
+  useLayoutEffect(() => keepLastWordsTogether(dialog.current), [index, desktop])
+
   // Swipe left / right on the screen (touch)
   const swipe = {
     onTouchStart: (e) => (touchX.current = e.touches[0].clientX),
@@ -251,6 +257,7 @@ export default function LearnMore({ onClose }) {
 
   return createPortal(
     <div
+      ref={dialog}
       role="dialog"
       aria-modal="true"
       aria-label="Learn more"

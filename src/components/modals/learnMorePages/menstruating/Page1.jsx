@@ -1,4 +1,4 @@
-import { Body, Br, Sup, Title, useSlide } from './kit'
+import { Body, Br, Sup, Title, useSlide } from '../kit'
 
 // Page 1: What are AUB and HMB?
 export default function Page1() {

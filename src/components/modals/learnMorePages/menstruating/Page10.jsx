@@ -1,4 +1,4 @@
-import { Body, Br, ORANGE, Sup, TEXT, Title, useSlide } from './kit'
+import { Body, Br, ORANGE, Sup, TEXT, Title, useSlide } from '../kit'
 
 // Page 10: VTE risk with hormonal HMB treatments: text, a two-column table (no increased / increased risk), text,
 // footnotes. The fullest page: to fit the screen, everything under the title is drawn at F of the design's size, and

@@ -1,26 +1,10 @@
 import { TEXT } from './kit'
 
-// Abbreviations used across the Learn more pages: shown under the carousel, the same on every page.
-// [abbreviation, what it stands for]
-const ITEMS = [
-  ['AUB', 'abnormal uterine bleeding'],
-  ['COC', 'combined oral contraceptive'],
-  ['COEIN', 'coagulopathy, ovulatory dysfunction, endometrial, iatrogenic, not yet classified'],
-  ['DMPA', 'depot medroxyprogesterone acetate'],
-  ['FIGO', 'International Federation of Gynecology and Obstetrics'],
-  ['HMB', 'heavy menstrual bleeding'],
-  ['FWGBD', 'Foundation for Women & Girls with Blood Disorders'],
-  ['ID', 'iron deficiency'],
-  ['LNG-IUS', 'levonorgestrel intrauterine system'],
-  ['PALM', 'polyp, adenomyosis, leiomyoma, malignancy/hyperplasia'],
-  ['POP', 'progestin-only pill'],
-  ['VTE', 'venous thromboembolism'],
-]
-
+// Abbreviations of a character's Learn more pages, shown under the carousel, the same on every page.
 // A rule, the heading, then the list ("AUB , abnormal uterine bleeding; ..."): each abbreviation bold, what it stands
 // for lighter.
-// sizes: { text, heading, gap } in px (the popup scales them on big screens)
-export default function Abbreviations({ className = '', style, sizes }) {
+// items: [abbreviation, what it stands for][]; sizes: { text, heading, gap } in px (the popup scales them on big screens)
+export default function Abbreviations({ items, className = '', style, sizes }) {
   return (
     <section className={className} style={{ color: TEXT, ...style }}>
       <hr className="border-0" style={{ height: 1, background: `${TEXT}40` }} />
@@ -28,14 +12,21 @@ export default function Abbreviations({ className = '', style, sizes }) {
         Abbreviations
       </h3>
       <p style={{ fontSize: sizes.text, lineHeight: 1.55 }}>
-        {ITEMS.map(([short, long], i) => (
-          <span key={short}>
-            <strong className="font-bold">{short}</strong>
-            {' , '}
-            <span className="opacity-80">{long}</span>
-            {i < ITEMS.length - 1 ? '; ' : '.'}
-          </span>
-        ))}
+        {items.map(([short, long], i) => {
+          // An abbreviation never ends a line on its own ("IV ,"): it stays with the first word of what it stands for
+          const [first, ...rest] = long.split(' ')
+          return (
+            <span key={short}>
+              <span className="whitespace-nowrap">
+                <strong className="font-bold">{short}</strong>
+                {' , '}
+                <span className="opacity-80">{first}</span>
+              </span>
+              {rest.length > 0 && <span className="opacity-80"> {rest.join(' ')}</span>}
+              {i < items.length - 1 ? '; ' : '.'}
+            </span>
+          )
+        })}
       </p>
     </section>
   )

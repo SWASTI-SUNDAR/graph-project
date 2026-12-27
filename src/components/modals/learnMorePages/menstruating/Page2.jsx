@@ -1,4 +1,4 @@
-import { Body, Br, LetterList, Sup, Title, stack, useSlide } from './kit'
+import { Body, Br, LetterList, Sup, Title, stack, useSlide } from '../kit'
 
 // Page 2: Causes of AUB. Two paragraphs, then the PALM-COEIN letters in two columns (design px below).
 // The rows are a little shorter than in the design so that all five COEIN rows fit on the screen.

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { images } from '../../data/images'
 import { isDesktop } from '../flow/geometry'
-import { pages } from './learnMorePages'
+import { learnMoreFor } from './learnMorePages'
 import Abbreviations from './learnMorePages/Abbreviations'
 import References from './learnMorePages/References'
 import { SlideContext, TEXT } from './learnMorePages/kit'
@@ -168,12 +168,14 @@ function Dots({ count, index, onSelect, size, gap, pad }) {
   )
 }
 
-// "Learn more" popup: the client's slide design (projection screen, presenter, arrows), a carousel of `pages`.
+// "Learn more" popup: the client's slide design (projection screen, presenter, arrows), a carousel of the character's
+// pages (see learnMorePages/).
 // Arrows (or the keyboard's left / right keys, or a swipe on the screen) move between slides; an arrow is greyed out
-// when there's no slide that way; the dots under the board go straight to a page. Below: the abbreviations, then the
-// site's footer decoration at the very end. The popup scrolls when that's taller than the screen.
+// when there's no slide that way; the dots under the board go straight to a page. Below: the character's abbreviations
+// and references (if it has them), then the site's footer decoration at the very end. The popup scrolls when that's taller than the screen.
 // Closes with the close button or Escape.
-export default function LearnMore({ onClose }) {
+export default function LearnMore({ character, onClose }) {
+  const { pages, abbreviations, references } = learnMoreFor(character)
   const [{ desktop, s }, setLayout] = useState(measure)
   const [index, setIndex] = useState(0)
   const [dir, setDir] = useState(null)
@@ -315,8 +317,12 @@ export default function LearnMore({ onClose }) {
               className="mx-auto"
               style={{ width: d(STAGE.w), margin: `${d(ABBR_TOP - STAGE.h)}px auto 0`, padding: `0 0 ${d(48)}px ${d(PROJECTOR_X)}px` }}
             >
-              <Abbreviations style={{ width: d(1050) }} sizes={{ text: d(17), heading: d(20), gap: d(14) }} />
-              <References style={{ width: d(1050) }} sizes={{ text: d(17), heading: d(20), gap: d(14) }} />
+              {abbreviations && (
+                <Abbreviations items={abbreviations} style={{ width: d(1050) }} sizes={{ text: d(17), heading: d(20), gap: d(14) }} />
+              )}
+              {references && (
+                <References items={references} style={{ width: d(1050) }} sizes={{ text: d(17), heading: d(20), gap: d(14) }} />
+              )}
             </div>
           </>
         ) : (
@@ -332,8 +338,8 @@ export default function LearnMore({ onClose }) {
               </div>
             </div>
             <div className="mx-auto w-full px-4 pb-8 pt-5" style={{ maxWidth: 1050 * s + 32 }}>
-              <Abbreviations sizes={{ text: 13, heading: 15, gap: 10 }} />
-              <References sizes={{ text: 13, heading: 15, gap: 10 }} />
+              {abbreviations && <Abbreviations items={abbreviations} sizes={{ text: 13, heading: 15, gap: 10 }} />}
+              {references && <References items={references} sizes={{ text: 13, heading: 15, gap: 10 }} />}
             </div>
           </>
         )}

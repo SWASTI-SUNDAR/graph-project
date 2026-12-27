@@ -1,31 +1,20 @@
 import { Fragment } from 'react'
 import { TEXT } from './kit'
 
-// References for the Learn more pages: shown under the abbreviations, the same on every page, in their style.
-// Each: [number, citation, link (optional)]
-const ITEMS = [
-  [1, 'Mishra D, Sultan S. J Obstet Gynaecol India. 2017;67(2):119–125'],
-  [2, 'Munro MG, et al. Int J Gynaecol Obstet. 2018;143(3):393–408'],
-  [3, 'Boonyawat K, et al. Blood. 2017;130(24):2603–2609'],
-  [4, 'Powers JM, et al. Blood Adv. 2026;10(21):7353–7374'],
-  [
-    5,
-    'Foundation for Women & Girls with Blood Disorders. 7-2-1: All You Need to Know About Periods [podcast]. Accessed September 16, 2026.',
-    'https://www.fwgbd.org/resources/7-2-1-podcast',
-  ],
-  [6, 'Comishen KJ, et al. J Thromb Haemost. 2025;23(3):863–876'],
-  [7, 'Perez Botero J. Hematology Am Soc Hematol Educ Program. 2024;2024(1):376–381'],
-  [8, 'Skeith L, Bates SM. Hematology Am Soc Hematol Educ Program. 2024;2024(1):644–651'],
-]
+// References of a character's Learn more pages, shown under the abbreviations, the same on every page, in their
+// style.
 
 // A reference never leaves a small piece of itself alone on a line (e.g. just "3." at the end of one): its number
 // stays with its first words, and its last words stay together, so a short start or end moves to join the rest.
 // Splits text into [first words, middle, last words], each end at least `min` characters (whole words).
+// "et al." stays whole, and a one-letter word stays with the word after it, and with the one before unless that ends
+// in a period ("Am J Hematol", "Women & Girls", but "et al." | "J Thromb").
 const MIN = 18
-// References that always start on a new line
-const NEW_LINE = new Set([5])
 function splitEnds(text) {
-  const words = text.split(' ')
+  const words = text
+    .replace(/\bet al\./g, 'et\u00a0al.')
+    .replace(/(?<!\.) (?=\S(?: |$))|(?<=(?:^| )\S) /g, '\u00a0')
+    .split(' ')
   let h = 0
   while (h < words.length && words.slice(0, h).join(' ').length < MIN) h++
   let t = words.length
@@ -41,8 +30,10 @@ function urlParts(url) {
 }
 
 // A rule (like the abbreviations'), the heading, then the list; the link in orange.
+// items: { n: number, text: citation, link (optional), after: text after the link (optional), newLine: starts a new
+// line (optional) }[];
 // sizes: { text, heading, gap } in px, as for the abbreviations
-export default function References({ className = '', style, sizes }) {
+export default function References({ items, className = '', style, sizes }) {
   return (
     <section className={className} style={{ color: TEXT, paddingTop: sizes.gap * 1.5, ...style }}>
       <hr className="border-0" style={{ height: 1, background: `${TEXT}40` }} />
@@ -50,12 +41,12 @@ export default function References({ className = '', style, sizes }) {
         References
       </h3>
       <p style={{ fontSize: sizes.text, lineHeight: 1.55 }}>
-        {ITEMS.map(([n, citation, link], i) => {
-          const sep = i < ITEMS.length - 1 ? '; ' : '.'
-          const [head, middle, tail] = splitEnds(citation)
+        {items.map(({ n, text, link, after, newLine }, i) => {
+          const sep = i < items.length - 1 ? '; ' : '.'
+          const [head, middle, tail] = splitEnds(text)
           return (
             <span key={n}>
-              {i > 0 && NEW_LINE.has(n) && <br />}
+              {i > 0 && newLine && <br />}
               <span className="whitespace-nowrap">
                 <strong className="font-bold">{n}.</strong> <span className="opacity-80">{head}</span>
               </span>
@@ -84,6 +75,13 @@ export default function References({ className = '', style, sizes }) {
                     ))}
                   </a>
                 </>
+              )}
+              {/* Text after the link: ". Accessed: …", kept whole, its period straight after the link */}
+              {after && (
+                <span className="opacity-80">
+                  .{' '}
+                  <span className="whitespace-nowrap">{after}</span>
+                </span>
               )}
               {/* The separator stays on the reference's last line */}
               <span className="whitespace-nowrap">{sep.trim()}</span>{sep.endsWith(' ') ? ' ' : ''}

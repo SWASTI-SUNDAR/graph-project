@@ -1,4 +1,4 @@
-import { Body, Br, List, Sup, Title, useSlide } from './kit'
+import { Body, Br, List, Sup, Title, useSlide } from '../kit'
 
 // Page 6: Recognizing HMB
 export default function Page6() {

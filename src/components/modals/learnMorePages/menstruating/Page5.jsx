@@ -1,4 +1,4 @@
-import { Body, Br, Sup, Title, useSlide } from './kit'
+import { Body, Br, Sup, Title, useSlide } from '../kit'
 
 // Page 5: Recognizing HMB, the 7-2-1 rule: three grey cards, each its text and an icon from /images/icons
 // (the icon images are the whole card: its grey, empty where the text goes, then the picture with its number; with

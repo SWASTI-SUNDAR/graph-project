@@ -1,4 +1,4 @@
-import { Body, Br, List, Sup, Title, useSlide } from './kit'
+import { Body, Br, List, Sup, Title, useSlide } from '../kit'
 
 // Page 7: Recognizing underlying bleeding disorders
 export default function Page7() {

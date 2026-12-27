@@ -1,4 +1,4 @@
-import { BODY, Body, Br, List, Sup, Title, useSlide } from './kit'
+import { BODY, Body, Br, List, Sup, Title, useSlide } from '../kit'
 
 // Page 11: When to refer for HMB. The longest page: so it fits the whiteboard with its footnotes, its paragraphs
 // are half a line apart (not a whole line, as on the other pages).

@@ -1,4 +1,4 @@
-import { Br, CONTENT_START, LettersAndBullets, Sup, Title, stack } from './kit'
+import { Br, CONTENT_START, LettersAndBullets, Sup, Title, stack } from '../kit'
 
 // Page 3: PALM causes of AUB. Left: the PALM letters; right: bullet points
 const PALM = stack(

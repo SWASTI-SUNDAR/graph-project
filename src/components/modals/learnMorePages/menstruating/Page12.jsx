@@ -1,4 +1,4 @@
-import { BODY, Body, Br, Sup, Title, useSlide } from './kit'
+import { BODY, Body, Br, Sup, Title, useSlide } from '../kit'
 
 // Page 12: Resources. Its text is centred on the screen
 export default function Page12() {

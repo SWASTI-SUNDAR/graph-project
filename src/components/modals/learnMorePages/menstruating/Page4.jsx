@@ -1,4 +1,4 @@
-import { Br, CONTENT_START, LettersAndBullets, Sup, Title, stack } from './kit'
+import { Br, CONTENT_START, LettersAndBullets, Sup, Title, stack } from '../kit'
 
 // Page 4: COEIN causes of AUB. Left: the COEIN letters; right: bullet points
 const COEIN = stack(

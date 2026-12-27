@@ -116,7 +116,7 @@ export default function Flowchart({ flow, character, scale }) {
         {openInfo && infos[openInfo] && <InfoPopover info={infos[openInfo]} onClose={() => setOpenInfo(null)} />}
       </div>
 
-      {learnMoreOpen && <LearnMore onClose={() => setLearnMoreOpen(false)} />}
+      {learnMoreOpen && <LearnMore character={character.id} onClose={() => setLearnMoreOpen(false)} />}
       <FlowHead onChart />
       <CharacterBadge
         character={character}

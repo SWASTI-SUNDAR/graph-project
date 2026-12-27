@@ -1,4 +1,4 @@
-import { Body, Br, List, Sup, Title, useSlide } from './kit'
+import { Body, Br, List, Sup, Title, useSlide } from '../kit'
 
 // Page 9: HMB treatment selection
 export default function Page9() {

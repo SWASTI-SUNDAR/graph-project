@@ -2,7 +2,8 @@
 // folder). A character without its own set yet shows the menstruating individuals' one.
 import children from './children'
 import menstruating from './menstruating'
+import pregnant from './pregnant'
 
-const sets = { children, menstruating }
+const sets = { children, menstruating, pregnant }
 
 export const learnMoreFor = (characterId) => sets[characterId] ?? menstruating

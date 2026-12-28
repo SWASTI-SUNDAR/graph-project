@@ -30,8 +30,10 @@ export function useSlide() {
   return { s, fixed, d: (n) => n * s }
 }
 
-// Page title, centred on the whole screen: 28 design px bold, its capitals at TITLE_TOP
-export function Title({ children }) {
+// Page title, centred on the whole screen: 28 design px bold, its capitals at TITLE_TOP. `sub`: a second line under
+// it, not bold, its capitals SUB_TOP (big screens: it takes no room, so the content below stays where it is)
+const SUB_TOP = 70.2
+export function Title({ sub, children }) {
   const { d, fixed } = useSlide()
   return (
     <h2
@@ -43,14 +45,35 @@ export function Title({ children }) {
       }
     >
       {children}
+      {sub && (
+        <span
+          className="block font-normal"
+          style={
+            fixed
+              ? { height: 0, marginTop: d(SUB_TOP - TITLE_BOTTOM - capOffset(28, 28)), lineHeight: `${d(28)}px` }
+              : undefined
+          }
+        >
+          {sub}
+        </span>
+      )}
     </h2>
   )
 }
 
-// Body text under the title (big screens: its first line's capitals at CONTENT_TOP). `right`: design px kept free on
-// the right. Paragraphs (and a paragraph after a List) are one line apart, or `gap` design px. `scale`: text (and
-// gap) this much smaller, for a page with more on it than fits the screen (its first line stays at CONTENT_TOP).
-export function Body({ children, right = 0, gap = BODY.line, scale = 1, className = '' }) {
+// Body text under the title (big screens: its first line's capitals at CONTENT_TOP, or `top`). `left`: design px in
+// from the screen's left edge; `right`: kept free on the right. Paragraphs (and a paragraph after a List) are one line
+// apart, or `gap` design px. `scale`: text (and gap) this much smaller, for a page with more on it than fits the screen
+// (its first line stays at CONTENT_TOP).
+export function Body({
+  children,
+  top = CONTENT_TOP,
+  left = BODY.left,
+  right = 0,
+  gap = BODY.line,
+  scale = 1,
+  className = '',
+}) {
   const { d, fixed } = useSlide()
   const size = BODY.size * scale
   const line = BODY.line * scale
@@ -61,7 +84,7 @@ export function Body({ children, right = 0, gap = BODY.line, scale = 1, classNam
         fixed
           ? {
               '--gap': `${d(gap * scale)}px`,
-              margin: `${d(CONTENT_TOP - capOffset(size, line) - TITLE_BOTTOM)}px ${d(right)}px 0 ${d(BODY.left)}px`,
+              margin: `${d(top - capOffset(size, line) - TITLE_BOTTOM)}px ${d(right)}px 0 ${d(left)}px`,
               fontSize: d(size),
               lineHeight: `${d(line)}px`,
             }
